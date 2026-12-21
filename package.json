@@ -1,0 +1,10 @@
+{
+  "name": "blacklight-searchlight",
+  "private": true,
+  "scripts": {
+    "lint:erb": "herb-lint --fail-level hint"
+  },
+  "devDependencies": {
+    "@herb-tools/linter": "0.11.3"
+  }
+}

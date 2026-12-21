@@ -1,0 +1,11 @@
+version: 0.11.3
+
+framework: actionview
+
+files:
+  include:
+    - "app/**/*.erb"
+  exclude:
+    - ".internal_test_app/**/*"
+    - "node_modules/**/*"
+    - "vendor/**/*"

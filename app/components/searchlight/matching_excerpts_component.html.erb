@@ -2,8 +2,8 @@
     the skeleton for the excerpts, or removes both when the result has no matching text.
     Blacklight's layout cannot give the <dt> and <dd> ids, so they mirror its markup here. %>
 <% if pending? %>
-  <dt id="<%= self.class.label_id(@field.document) %>" class="blacklight-<%= @field.key.parameterize %> col-md-3 matching-excerpts-pending"><%= label %></dt>
-  <dd id="<%= self.class.slot_id(@field.document) %>" class="col-md-9 blacklight-<%= @field.key.parameterize %> matching-excerpts-pending" aria-busy="true">
+  <dt id="<%= self.class.label_id(@field.document) %>" class="<%= field_class %> col-md-3 matching-excerpts-pending"><%= label %></dt>
+  <dd id="<%= self.class.slot_id(@field.document) %>" class="col-md-9 <%= field_class %> matching-excerpts-pending" aria-busy="true">
     <span class="visually-hidden">Loading matching text…</span>
     <div class="skeleton placeholder-glow" aria-hidden="true">
       <span class="placeholder col-12"></span>
@@ -36,11 +36,11 @@
     <div data-controller="expandable">
       <ul id="<%= content_id %>" class="matching-excerpts expandable-content list-unstyled mb-0"
           data-expandable-target="content" style="--expandable-lines: <%= clamp_lines %>">
-        <% excerpts.each do |excerpt| %>
+        <% excerpts.each do |excerpt_item| %>
           <li class="matching-excerpt">
             <%# Excerpt text is untrusted document text; ExcerptMarkdown keeps only inline formatting and Solr's <mark>. %>
-            <blockquote class="matching-excerpt-text"><%= Searchlight::ExcerptMarkdown.to_html(excerpt[:snippet]) %></blockquote>
-            <% if (source = source_line(excerpt)).present? %>
+            <blockquote class="matching-excerpt-text"><%= Searchlight::ExcerptMarkdown.to_html(excerpt_item[:snippet]) %></blockquote>
+            <% if (source = source_line(excerpt_item)).present? %>
               <p class="matching-excerpt-source small text-body-secondary"><%= source %></p>
             <% end %>
           </li>

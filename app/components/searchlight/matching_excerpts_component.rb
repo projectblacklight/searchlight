@@ -48,6 +48,11 @@ module Searchlight
 
     private
 
+    # Blacklight's class for the field's <dt> and <dd>
+    def field_class
+      "blacklight-#{@field.key.parameterize}"
+    end
+
     def pending?
       render_field_values == [PENDING]
     end

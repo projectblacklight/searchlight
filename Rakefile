@@ -13,6 +13,14 @@ ENV['ENGINE_CART_RAILS_OPTIONS'] ||= '--skip-git --skip-keeps --skip-action-mail
 RSpec::Core::RakeTask.new(:spec)
 RuboCop::RakeTask.new(:rubocop)
 
+desc 'Lint the ERB templates with Herb'
+task :herb do # rubocop:disable Rails/RakeEnvironment -- an engine has no :environment task
+  sh 'npm run --silent lint:erb'
+end
+
+desc 'Run rubocop and Herb'
+task lint: %i[rubocop herb]
+
 SOLR_URL = ENV.fetch('SOLR_URL', "http://127.0.0.1:#{ENV.fetch('SOLR_PORT', '8983')}/solr/searchlight")
 
 def solr_up?
@@ -60,4 +68,4 @@ task ci: ['engine_cart:generate'] do
   end
 end
 
-task default: %i[rubocop ci]
+task default: %i[lint ci]

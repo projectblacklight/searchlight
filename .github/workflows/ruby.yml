@@ -13,8 +13,13 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "4.0"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
       - run: bundle install
-      - run: bundle exec rake rubocop
+      - run: npm ci
+      - run: bundle exec rake lint
 
   test:
     runs-on: ubuntu-latest
