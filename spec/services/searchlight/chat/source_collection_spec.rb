@@ -9,20 +9,20 @@ RSpec.describe Searchlight::Chat::SourceCollection do
     allow(Searchlight.config.chat).to receive_messages(max_sources: 10, max_source_event_characters: 64_000)
   end
 
-  it 'collects sources and merges pages for duplicate URLs' do
+  it 'collects sources and merges the citations of duplicate URLs' do
     collection.add(
       results: [
         {
           title: 'Frog papers',
           url: 'http://example.test/frogs',
-          matched_chunks: [{ pages: [2] }]
+          matched_chunks: [{ citation: { label: 'Frog papers, p. 2', url: 'http://example.test/frogs?page=2' } }]
         }
       ],
       passages: [
         {
           document_title: 'Frog papers',
           url: 'http://example.test/frogs',
-          pages: [4]
+          citation: { label: 'Frog papers, p. 4', url: 'http://example.test/frogs?page=4' }
         }
       ]
     )
@@ -30,37 +30,18 @@ RSpec.describe Searchlight::Chat::SourceCollection do
     selection = collection.for_answer('Frog papers contains the answer.')
 
     expect(selection.sources).to eq(
-      [{ title: 'Frog papers', url: 'http://example.test/frogs', pages: %w[2 4] }]
+      [{ title: 'Frog papers', url: 'http://example.test/frogs',
+         citations: %w[http://example.test/frogs?page=2 http://example.test/frogs?page=4] }]
     )
     expect(selection).not_to be_truncated
   end
 
-  it 'records the file each page came from so a citation can open it, keeping the first file for a page' do
-    collection.add(
-      results: [
-        {
-          title: 'Kurland oral history',
-          url: 'http://example.test/kurland',
-          matched_chunks: [{ filename: 'transcript.pdf', pages: [14] }, { filename: '_metadata_' }]
-        }
-      ]
-    )
-    collection.add(
-      passages: [
-        { document_title: 'Kurland oral history', url: 'http://example.test/kurland', filename: 'notes.pdf', pages: [14] },
-        { document_title: 'Kurland oral history', url: 'http://example.test/kurland', filename: 'notes.pdf', pages: [2] }
-      ]
-    )
+  it 'names a document chunk source after the document' do
+    collection.add(document_id: 'frogs', title: 'Frog papers', url: 'http://example.test/frogs',
+                   chunks: [{ citation: { label: 'Frog papers, p. 3', url: 'http://example.test/frogs?page=3' } }])
 
-    expect(collection.for_answer('Kurland oral history says so.').sources).to eq(
-      [
-        {
-          title: 'Kurland oral history',
-          url: 'http://example.test/kurland',
-          pages: %w[14 2],
-          page_files: { '14' => 'transcript.pdf', '2' => 'notes.pdf' }
-        }
-      ]
+    expect(collection.for_answer('').sources).to eq(
+      [{ title: 'Frog papers', url: 'http://example.test/frogs', citations: ['http://example.test/frogs?page=3'] }]
     )
   end
 
@@ -71,19 +52,19 @@ RSpec.describe Searchlight::Chat::SourceCollection do
   end
 
   it 'makes sources of corpus-wide passages' do
-    collection.add(broad_passages: [{ document_title: 'Frog papers', url: 'http://example.test/frogs', pages: [4] }])
+    collection.add(broad_passages: [{ document_title: 'Frog papers', url: 'http://example.test/frogs', citation: { label: 'Frog papers, p. 4', url: 'http://example.test/frogs?page=4' } }])
 
     expect(collection.for_answer('Frog papers says so.').sources).to eq(
-      [{ title: 'Frog papers', url: 'http://example.test/frogs', pages: ['4'] }]
+      [{ title: 'Frog papers', url: 'http://example.test/frogs', citations: ['http://example.test/frogs?page=4'] }]
     )
   end
 
   it 'makes a source of a result once a passage from it is retrieved' do
     collection.add(results: [{ title: 'Frog papers', url: 'http://example.test/frogs' }])
-    collection.add(passages: [{ document_title: 'Frog papers', url: 'http://example.test/frogs', pages: [4] }])
+    collection.add(passages: [{ document_title: 'Frog papers', url: 'http://example.test/frogs', citation: { label: 'Frog papers, p. 4', url: 'http://example.test/frogs?page=4' } }])
 
     expect(collection.for_answer('Frog papers says so.').sources).to eq(
-      [{ title: 'Frog papers', url: 'http://example.test/frogs', pages: ['4'] }]
+      [{ title: 'Frog papers', url: 'http://example.test/frogs', citations: ['http://example.test/frogs?page=4'] }]
     )
   end
 
@@ -118,11 +99,11 @@ RSpec.describe Searchlight::Chat::SourceCollection do
 
     it 'promotes a carried document to retrieved once a tool returns it, without duplicating it' do
       collection.seed(results: [carried])
-      collection.add(results: [carried.merge(matched_chunks: [{ pages: [7] }])])
+      collection.add(results: [carried.merge(matched_chunks: [{ citation: { label: 'Carried record, p. 7', url: 'http://example.test/carried?page=7' } }])])
 
       selection = collection.for_answer('An answer that cites nothing by name.')
 
-      expect(selection.sources).to eq([carried.merge(pages: ['7'])])
+      expect(selection.sources).to eq([carried.merge(citations: ['http://example.test/carried?page=7'])])
     end
   end
 

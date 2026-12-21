@@ -69,7 +69,7 @@ module Searchlight
             <<~TEXT.strip
               #{run.pluck(:rank).compact.sort.join(', ')}. #{source}#{location_text(run_location(run))}
               #{stitched_text(run)}
-              Source: #{passage[:url]}
+              Cite as: #{Mcp::Citation.markdown(passage[:citation])}
             TEXT
           end
         end
@@ -87,7 +87,7 @@ module Searchlight
           lines << "Authors: #{Array(result[:authors]).join(', ')}" if result[:authors].present?
           lines << "Collection: #{result[:collection]}" if result[:collection].present?
           lines << "Matched passages:\n#{chunks.pluck(:line).join("\n")}" if chunks.any?
-          lines << "Source: #{result[:url]}" if result[:url].present?
+          lines << "Cite as: #{Mcp::Citation.markdown(result[:citation])}"
           entry = lines.join("\n")
           next unless reserve_room(entry)
 
@@ -106,7 +106,8 @@ module Searchlight
           key = chunk_key(chunk, document_id: result[:id])
           next if @seen.include?(key)
 
-          { key: key, line: "-#{location_text(chunk)} #{excerpt(chunk[:text])}" }
+          { key: key,
+            line: "-#{location_text(chunk)} #{excerpt(chunk[:text])}\n Cite as: #{Mcp::Citation.markdown(chunk[:citation])}" }
         end.first(MAX_CHUNKS_PER_RESULT)
       end
 
@@ -117,7 +118,8 @@ module Searchlight
         chunks = Array(content[:chunks]).first(MAX_ITEMS_PER_TYPE).map(&:deep_symbolize_keys)
         chunks = contiguous_runs(chunks, document_id:).filter_map do |run|
           entry_for(run.map { |chunk| chunk_key(chunk, document_id:) }) do
-            "#{location_text(run_location(run))}\n#{stitched_text(run)}"
+            "#{location_text(run_location(run))}\n#{stitched_text(run)}\n" \
+              "Cite as: #{Mcp::Citation.markdown(run.first[:citation])}"
           end
         end
         return if chunks.empty?

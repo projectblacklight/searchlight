@@ -29,17 +29,25 @@ module Searchlight
 
       def format_document(document, controller, matched_chunks)
         id = document.id || document['id']
+        title = field_value(document, %w[title_display_tesi title_tesi title_tsim]) || 'Untitled'
         {
           id: id,
-          title: field_value(document, %w[title_display_tesi title_tesi title_tsim]) || 'Untitled',
+          title: title,
           authors: array_value(document, %w[author_person_ssim author_other_ssim]),
           format: field_value(document, ['format_hsim']),
           created: field_value(document, ['creation_date_dtsi']),
           collection: field_value(document, ['collection_title_ss']),
           child_count: document['child_count_i'],
-          matched_chunks: matched_chunks[id].presence,
-          url: controller.solr_document_url(id)
+          matched_chunks: cited_chunks(matched_chunks[id], controller:, document_id: id, title:).presence,
+          url: controller.solr_document_url(id),
+          citation: Citation.for(controller:, document_id: id, title:)
         }.compact
+      end
+
+      def cited_chunks(chunks, **citation_options)
+        Array(chunks).map do |chunk|
+          chunk.merge(citation: Citation.for(**citation_options, filename: chunk[:filename], pages: chunk[:pages]))
+        end
       end
 
       def field_value(document, field_names)
@@ -126,7 +134,7 @@ module Searchlight
           lines << "   Collection: #{result[:collection]}" if result[:collection]
           lines << "   Child count: #{result[:child_count]}" if result[:child_count]
           lines.concat(formatted_chunks(result[:matched_chunks])) if result[:matched_chunks]
-          lines << "   URL: #{result[:url]}"
+          lines << "   Cite as: #{Citation.markdown(result[:citation])}"
           lines.join("\n")
         end.join("\n\n")
       end
@@ -139,7 +147,7 @@ module Searchlight
             chunk[:chunk_index] && "chunk #{chunk[:chunk_index]}"
           ].compact.join(', ')
           label = source.present? ? " (#{source})" : ''
-          "   -#{label} #{chunk[:text]}"
+          "   -#{label} #{chunk[:text]}\n     Cite as: #{Citation.markdown(chunk[:citation])}"
         end
       end
 

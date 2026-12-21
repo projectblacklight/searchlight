@@ -50,11 +50,11 @@ RSpec.describe Searchlight::Chat::Conversation do
     client.enqueue(content: 'The corpus discusses frogs and toads.', deltas: ['The corpus ', 'discusses frogs and toads.'])
     allow(tool_runner).to receive(:call).with(name: 'catalog_search_tool', arguments: { 'query' => 'frogs' }).and_return(
       text: 'Frog result',
-      structured_content: { results: [{ title: 'Frog papers', url: 'http://example.test/catalog/frogs', matched_chunks: [{ text: 'Frogs.' }] }] }
+      structured_content: { results: [{ title: 'Frog papers', url: 'http://example.test/catalog/frogs', citation: { label: 'Cited', url: 'http://example.test/catalog/frogs' }, matched_chunks: [{ text: 'Frogs.', citation: { label: 'Cited', url: 'http://example.test/cited' } }] }] }
     )
     allow(tool_runner).to receive(:call).with(name: 'catalog_search_tool', arguments: { 'query' => 'toads' }).and_return(
       text: 'Toad result',
-      structured_content: { results: [{ title: 'Toad papers', url: 'http://example.test/catalog/toads', matched_chunks: [{ text: 'Toads.' }] }] }
+      structured_content: { results: [{ title: 'Toad papers', url: 'http://example.test/catalog/toads', citation: { label: 'Cited', url: 'http://example.test/catalog/toads' }, matched_chunks: [{ text: 'Toads.', citation: { label: 'Cited', url: 'http://example.test/cited' } }] }] }
     )
     allow(tool_runner).to receive(:call).with(
       name: 'search_passages',
@@ -78,7 +78,7 @@ RSpec.describe Searchlight::Chat::Conversation do
       'Prefer vector search for most discovery and research questions',
       'copy that question verbatim into the query argument',
       'the first discovery call with passage search',
-      'Use the supplied page value exactly',
+      'copying the Cite as link of the passage that supports it',
       'Every citation must be a Markdown link'
     )
     expect(stream).to include('event: delta', 'The corpus ', 'event: sources')
@@ -104,7 +104,7 @@ RSpec.describe Searchlight::Chat::Conversation do
             text: 'An unrelated person died elsewhere.',
             document_id: 'unrelated',
             document_title: 'Unrelated source',
-            url: '/catalog/unrelated'
+            url: '/catalog/unrelated', citation: { label: 'Cited', url: '/catalog/unrelated' }
           }
         ]
       }
@@ -115,7 +115,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     ).and_return(
       text: 'Found the volume',
       structured_content: {
-        results: [{ id: 'vm857hw3603', title: 'Stanford report', url: '/catalog/vm857hw3603' }]
+        results: [{ id: 'vm857hw3603', title: 'Stanford report', url: '/catalog/vm857hw3603', citation: { label: 'Cited', url: '/catalog/vm857hw3603' } }]
       }
     )
     allow(tool_runner).to receive(:call).with(
@@ -130,7 +130,7 @@ RSpec.describe Searchlight::Chat::Conversation do
             text: 'Kathleen Namphy was injured while descending Mount Damavand.',
             document_id: 'vm857hw3603',
             document_title: 'Stanford report',
-            url: '/catalog/vm857hw3603'
+            url: '/catalog/vm857hw3603', citation: { label: 'Cited', url: '/catalog/vm857hw3603' }
           }
         ]
       }
@@ -289,7 +289,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     client.enqueue(content: partial_answer, deltas: [partial_answer], finish_reason: 'length')
     allow(tool_runner).to receive(:call).and_return(
       text: 'Frog result',
-      structured_content: { results: [{ title: 'Frog papers', url:, matched_chunks: [{ text: 'Frogs.' }] }] }
+      structured_content: { results: [{ title: 'Frog papers', url:, citation: { label: 'Cited', url: }, matched_chunks: [{ text: 'Frogs.', citation: { label: 'Cited', url: 'http://example.test/cited' } }] }] }
     )
 
     stream = described_class.new(
@@ -299,7 +299,7 @@ RSpec.describe Searchlight::Chat::Conversation do
       tool_runner:
     ).each_event.to_a.join
 
-    expect(stream).to include('event: sources', JSON.generate(title: 'Frog papers', url:))
+    expect(stream).to include('event: sources', JSON.generate(title: 'Frog papers', url:, citations: ['http://example.test/cited']))
     expect(stream.index('event: sources')).to be < stream.index('event: notice')
     expect(stream).to end_with("event: done\ndata: {}\n\n")
   end
@@ -340,7 +340,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     expect(stream).not_to include('event: done')
   end
 
-  it 'includes available page numbers, and the files they came from, with verified sources' do
+  it 'includes the page links its passages were cited by with verified sources' do
     client.enqueue(tool_calls: [tool_call('call-1', 'Professor X')])
     client.enqueue(content: 'Professor X discussed a milestone.', deltas: ['Professor X discussed a milestone.'])
     allow(tool_runner).to receive(:call).and_return(
@@ -350,12 +350,14 @@ RSpec.describe Searchlight::Chat::Conversation do
           {
             document_title: 'Oral history with Professor X',
             url: 'http://example.test/catalog/abc123',
+            citation: { label: 'Oral history with Professor X, p. 28', url: 'http://example.test/catalog/abc123?filename=transcript.pdf&page=28' },
             filename: 'transcript.pdf',
             pages: [28]
           },
           {
             document_title: 'Oral history with Professor X',
             url: 'http://example.test/catalog/abc123',
+            citation: { label: 'Oral history with Professor X, pp. 31–32', url: 'http://example.test/catalog/abc123?filename=transcript.pdf&page=31' },
             filename: 'transcript.pdf',
             pages: [31, 32]
           }
@@ -373,8 +375,8 @@ RSpec.describe Searchlight::Chat::Conversation do
     expect(stream).to include(
       '"title":"Oral history with Professor X"',
       '"url":"http://example.test/catalog/abc123"',
-      '"pages":["28","31","32"]',
-      '"page_files":{"28":"transcript.pdf","31":"transcript.pdf","32":"transcript.pdf"}'
+      JSON.generate(citations: %w[http://example.test/catalog/abc123?filename=transcript.pdf&page=28
+                                  http://example.test/catalog/abc123?filename=transcript.pdf&page=31])[1...-1]
     )
   end
 
@@ -386,8 +388,8 @@ RSpec.describe Searchlight::Chat::Conversation do
       text: 'Results',
       structured_content: {
         results: [
-          { title: 'Frog papers', url: 'http://example.test/catalog/frogs', matched_chunks: [{ text: 'Frogs.' }] },
-          { title: 'Frog history', url: 'http://example.test/catalog/history', matched_chunks: [{ text: 'History.' }] }
+          { title: 'Frog papers', url: 'http://example.test/catalog/frogs', citation: { label: 'Cited', url: 'http://example.test/catalog/frogs' }, matched_chunks: [{ text: 'Frogs.', citation: { label: 'Cited', url: 'http://example.test/cited' } }] },
+          { title: 'Frog history', url: 'http://example.test/catalog/history', citation: { label: 'Cited', url: 'http://example.test/catalog/history' }, matched_chunks: [{ text: 'History.', citation: { label: 'Cited', url: 'http://example.test/cited' } }] }
         ]
       }
     )
@@ -412,7 +414,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     allow(tool_runner).to receive(:call).and_return(
       text: 'Kathleen Namphy result',
       structured_content: {
-        passages: [{ document_title: title, url:, page: '571' }]
+        passages: [{ document_title: title, url:, citation: { label: 'Cited', url: }, page: '571' }]
       }
     )
 
@@ -435,8 +437,8 @@ RSpec.describe Searchlight::Chat::Conversation do
     sources = 11.times.map do |index|
       {
         title: "Source #{index + 1}",
-        url: "http://example.test/catalog/source-#{index + 1}",
-        matched_chunks: [{ text: 'Evidence.' }]
+        url: "http://example.test/catalog/source-#{index + 1}", citation: { label: 'Cited', url: "http://example.test/catalog/source-#{index + 1}" },
+        matched_chunks: [{ text: 'Evidence.', citation: { label: 'Cited', url: 'http://example.test/cited' } }]
       }
     end
     cited_source = sources.last
@@ -459,7 +461,7 @@ RSpec.describe Searchlight::Chat::Conversation do
       JSON.generate(content: 'The decisive evidence appears in ' \
                              "[#{cited_source[:title]}, p. 29](<#{cited_source[:url]}>).")
     )
-    expect(stream).to include(JSON.generate(cited_source.except(:matched_chunks)))
+    expect(stream).to include(JSON.generate(title: cited_source[:title], url: cited_source[:url], citations: ['http://example.test/cited']))
   end
 
   it 'answers every requested tool call when the execution limit is reached' do
@@ -468,7 +470,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     client.enqueue(content: 'The first search was sufficient.', deltas: ['The first search was sufficient.'])
     allow(tool_runner).to receive(:call).and_return(
       text: 'Frog result',
-      structured_content: { results: [{ title: 'Frog papers', url: 'http://example.test/catalog/frogs' }] }
+      structured_content: { results: [{ title: 'Frog papers', url: 'http://example.test/catalog/frogs', citation: { label: 'Cited', url: 'http://example.test/catalog/frogs' } }] }
     )
 
     described_class.new(
@@ -498,7 +500,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     client.enqueue(content: 'The evidence identifies a frog.', deltas: ['The evidence identifies a frog.'])
     allow(tool_runner).to receive(:call).and_return(
       text: 'Frog result',
-      structured_content: { results: [{ title: 'Frog papers', url: 'http://example.test/catalog/frogs' }] }
+      structured_content: { results: [{ title: 'Frog papers', url: 'http://example.test/catalog/frogs', citation: { label: 'Cited', url: 'http://example.test/catalog/frogs' } }] }
     )
 
     stream = described_class.new(

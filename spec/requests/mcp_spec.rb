@@ -521,13 +521,18 @@ RSpec.describe 'MCP endpoint' do
               'filename' => 'transcript.pdf',
               'chunk_index' => 4,
               'pages' => [17],
-              'score' => 0.91
+              'score' => 0.91,
+              'citation' => {
+                'label' => 'A frog map, p. 17',
+                'url' => 'http://localhost/catalog/abc123?filename=transcript.pdf&page=17'
+              }
             }
           ]
         )
         expect(result.dig('content', 0, 'text')).to include(
           'Matched chunks:',
-          '(transcript.pdf, page 17, chunk 4) The passage about frogs and maps.'
+          '(transcript.pdf, page 17, chunk 4) The passage about frogs and maps.',
+          'Cite as: [A frog map, p. 17](http://localhost/catalog/abc123?filename=transcript.pdf&page=17)'
         )
         expect(solr_connection).to have_received(:send_and_receive).with(
           anything, satisfy { |options| options.to_json.include?('public_bsi:true') }
@@ -536,6 +541,12 @@ RSpec.describe 'MCP endpoint' do
     end
 
     describe 'get_document_chunks' do
+      let(:parent_response) do
+        {
+          'responseHeader' => { 'status' => 0, 'params' => {} },
+          'response' => { 'numFound' => 1, 'start' => 0, 'docs' => [{ 'id' => 'abc123', 'title_display_tesi' => ['Frog transcript'] }] }
+        }
+      end
       let(:solr_response) do
         {
           'responseHeader' => { 'status' => 0, 'params' => {} },
@@ -554,6 +565,8 @@ RSpec.describe 'MCP endpoint' do
           }
         }
       end
+
+      before { allow(solr_connection).to receive(:send_and_receive).and_return(solr_response, parent_response) }
 
       it 'returns ordered chunks and a continuation cursor' do
         events = capture_mcp_events do
@@ -575,6 +588,7 @@ RSpec.describe 'MCP endpoint' do
           'total_chunks' => 2,
           'returned_chunks' => 1,
           'complete' => false,
+          'title' => 'Frog transcript',
           'url' => 'http://localhost/catalog/abc123'
         )
         expect(structured.fetch('next_cursor')).to be_present
@@ -585,7 +599,11 @@ RSpec.describe 'MCP endpoint' do
               'text' => 'The first passage.',
               'filename' => 'transcript.pdf',
               'chunk_index' => 0,
-              'pages' => [3]
+              'pages' => [3],
+              'citation' => {
+                'label' => 'Frog transcript, p. 3',
+                'url' => 'http://localhost/catalog/abc123?filename=transcript.pdf&page=3'
+              }
             }
           ]
         )
@@ -638,8 +656,9 @@ RSpec.describe 'MCP endpoint' do
         call_tool('search_passages', { query: 'frogs' })
         call_tool('get_document_chunks', { document_id: 'abc123' })
 
-        expect(solr_requests.length).to eq(2)
-        expect(solr_requests).to all(include('public_bsi:true'))
+        chunk_requests = solr_requests.grep(/doc_type_ssi:child/)
+        expect(chunk_requests.length).to eq(2)
+        expect(chunk_requests).to all(include('public_bsi:true'))
       end
 
       it 'lets logged-in users read every chunk' do
@@ -648,8 +667,9 @@ RSpec.describe 'MCP endpoint' do
         call_tool('search_passages', { query: 'frogs' })
         call_tool('get_document_chunks', { document_id: 'abc123' })
 
-        expect(solr_requests.length).to eq(2)
-        expect(solr_requests).to all(satisfy { |request| request.exclude?('public_bsi') })
+        chunk_requests = solr_requests.grep(/doc_type_ssi:child/)
+        expect(chunk_requests.length).to eq(2)
+        expect(chunk_requests).to all(satisfy { |request| request.exclude?('public_bsi') })
       end
     end
 

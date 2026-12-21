@@ -169,7 +169,7 @@ module Searchlight
             document[:collection],
             document[:date]
           ].compact_blank.join(' - ')
-          "  #{index}. #{details}"
+          "  #{index}. #{details}\n     Cite as: #{Mcp::Citation.markdown(label: document[:title], url: document[:url])}"
         end
       end
 
@@ -200,7 +200,7 @@ module Searchlight
           'not state what any of them says, contains, or argues until you have retrieved evidence ' \
           'with the search and document tools.',
           '- When the user says "these results", "this page", or "them", they mean this list.',
-          '- You may refer to an item above by its exact title and cite it with its URL. Do not ' \
+          '- You may refer to an item above by its exact title and cite it with its Cite as link. Do not ' \
           'invent titles, URLs, pages, or quotations.',
           *selection_guidance,
           *removal_guidance

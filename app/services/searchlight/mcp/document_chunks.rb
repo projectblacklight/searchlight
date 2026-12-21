@@ -44,6 +44,7 @@ module Searchlight
           type: 'object',
           properties: {
             document_id: { type: 'string' },
+            title: { type: 'string' },
             url: { type: 'string' },
             total_chunks: { type: 'integer', minimum: 0 },
             returned_chunks: { type: 'integer', minimum: 0 },
@@ -56,16 +57,17 @@ module Searchlight
                   text: { type: 'string' },
                   filename: { type: 'string' },
                   chunk_index: { type: 'integer', minimum: 0 },
-                  pages: { type: 'array', items: { type: 'integer' } }
+                  pages: { type: 'array', items: { type: 'integer' } },
+                  citation: Citation::SCHEMA
                 },
-                required: ['id'],
+                required: %w[id citation],
                 additionalProperties: false
               }
             },
             next_cursor: { type: %w[string null] },
             complete: { type: 'boolean' }
           },
-          required: %w[document_id url total_chunks returned_chunks chunks next_cursor complete],
+          required: %w[document_id title url total_chunks returned_chunks chunks next_cursor complete],
           additionalProperties: false
         }
       end
@@ -73,15 +75,19 @@ module Searchlight
       def retrieve(document_id:, controller:, limit: DEFAULT_LIMIT, cursor: nil)
         limit = normalized_limit(limit)
         offset = decode_cursor(cursor, document_id)
-        response = Searchlight.catalog_controller.blacklight_config.repository.search(
-          params: solr_query(document_id, limit, offset, controller)
-        )
-        chunks = response.documents.map { |document| format_chunk(document) }
+        repository = Searchlight.catalog_controller.blacklight_config.repository
+        response = repository.search(params: solr_query(document_id, limit, offset, controller))
+        title = title(repository, document_id)
+        chunks = response.documents.map do |document|
+          format_chunk(document, Citation.for(controller:, document_id:, title:, filename: document['filename_ss'],
+                                              pages: ChunkPages.pages(document)))
+        end
         next_offset = offset + chunks.length
         complete = next_offset >= response.total
 
         structured_content = {
           document_id: document_id,
+          title: title,
           url: controller.solr_document_url(document_id),
           total_chunks: response.total,
           returned_chunks: chunks.length,
@@ -114,14 +120,24 @@ module Searchlight
         }
       end
 
-      def format_chunk(document)
+      def format_chunk(document, citation)
         {
           id: document.id || document['id'],
           text: document['chunk_text_tesi'],
           filename: document['filename_ss'],
           chunk_index: document['chunk_index_i'],
-          pages: ChunkPages.pages(document).presence
+          pages: ChunkPages.pages(document).presence,
+          citation: citation
         }.compact
+      end
+
+      # The document's title, for its chunks' citations; its id when the document has no title.
+      def title(repository, document_id)
+        parent = repository.search(
+          params: { q: "id:#{RSolr.solr_escape(document_id)}", fq: 'doc_type_ssi:parent', fl: 'title_display_tesi',
+                    rows: 1, facet: false }
+        ).documents.first
+        Array(parent&.fetch('title_display_tesi', nil)).first || document_id
       end
 
       def normalized_limit(limit)
@@ -157,7 +173,7 @@ module Searchlight
             ChunkPages.label(chunk[:pages]),
             chunk[:chunk_index] && "chunk #{chunk[:chunk_index]}"
           ].compact.join(', ')
-          lines << "\n[#{source}]\n#{chunk[:text]}"
+          lines << "\n[#{source}]\n#{chunk[:text]}\nCite as: #{Citation.markdown(chunk[:citation])}"
         end
         lines << "\nContinue with cursor: #{result[:next_cursor]}" if result[:next_cursor]
         lines.join("\n")

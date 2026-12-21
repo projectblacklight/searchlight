@@ -119,9 +119,10 @@ module Searchlight
             collection: { type: 'string' },
             child_count: { type: 'integer', minimum: 0 },
             matched_chunks: { type: 'array', items: matched_chunk_schema },
-            url: { type: 'string' }
+            url: { type: 'string' },
+            citation: Citation::SCHEMA
           },
-          required: %w[id title url],
+          required: %w[id title url citation],
           additionalProperties: false
         }
       end
@@ -134,8 +135,10 @@ module Searchlight
             filename: { type: 'string' },
             chunk_index: { type: 'integer', minimum: 0 },
             pages: { type: 'array', items: { type: 'integer' } },
-            score: { type: 'number' }
+            score: { type: 'number' },
+            citation: Citation::SCHEMA
           },
+          required: ['citation'],
           additionalProperties: false
         }
       end

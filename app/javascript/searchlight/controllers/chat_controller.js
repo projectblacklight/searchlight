@@ -169,7 +169,7 @@ export default class extends Controller {
       if (!responseText) throw new Error("The chat service did not return an answer. Please try again.")
       placeholder.remove()
       this.renderMarkdown(assistantContent, responseText, this.verifiedSources)
-      this.appendCopyButton(assistant, assistantContent, this.linkMarkdownCitations(responseText, this.verifiedSources))
+      this.appendCopyButton(assistant, assistantContent, responseText)
       this.history.push({ role: "assistant", content: responseText })
     } catch (error) {
       assistant.remove()
@@ -423,7 +423,7 @@ export default class extends Controller {
   }
 
   renderMarkdown(container, text, sources) {
-    const sourcesByUrl = this.sourcesByUrl(sources)
+    const verifiedUrls = this.verifiedUrls(sources)
     const html = marked.parse(text, { breaks: true, gfm: true })
     const sanitizedHtml = DOMPurify.sanitize(html, {
       ALLOWED_TAGS: markdownTags,
@@ -433,10 +433,7 @@ export default class extends Controller {
     template.innerHTML = sanitizedHtml
 
     template.content.querySelectorAll("a").forEach((link) => {
-      const href = link.getAttribute("href")
-      const source = sourcesByUrl.get(this.resolvedUrl(href))
-      if (source) {
-        link.setAttribute("href", this.citationUrl(source, link.textContent))
+      if (verifiedUrls.has(this.resolvedUrl(link.getAttribute("href")))) {
         this.openInNewTab(link)
         return
       }
@@ -456,7 +453,9 @@ export default class extends Controller {
     sources.forEach((source) => {
       if (!source?.title || !source?.url) return
 
-      sourcesByUrl.set(source.url, { ...sourcesByUrl.get(source.url), ...source })
+      const known = sourcesByUrl.get(source.url)
+      const citations = [...new Set([...(known?.citations || []), ...(source.citations || [])])]
+      sourcesByUrl.set(source.url, { ...known, ...source, citations })
     })
 
     return Array.from(sourcesByUrl.values())
@@ -471,10 +470,7 @@ export default class extends Controller {
     const titles = Array.from(sourcesByTitle.keys()).sort((a, b) => b.length - a.length)
     if (titles.length === 0) return
 
-    const titlePattern = new RegExp(
-      `(${titles.map(this.escapeRegExp).join("|")})(,\\s+pp?\\.\\s+\\d+(?:\\s*(?:[-–—]|,\\s*)\\s*\\d+)*)?`,
-      "g"
-    )
+    const titlePattern = new RegExp(`(${titles.map(this.escapeRegExp).join("|")})`, "g")
     const walker = document.createTreeWalker(fragment, NodeFilter.SHOW_TEXT)
     const textNodes = []
 
@@ -493,7 +489,7 @@ export default class extends Controller {
         replacement.append(document.createTextNode(textNode.data.slice(previousIndex, match.index)))
         const link = document.createElement("a")
         const source = sourcesByTitle.get(match[1])
-        link.href = this.citationUrl(source, match[0])
+        link.href = source.url
         link.textContent = match[0]
         this.openInNewTab(link)
         replacement.append(link)
@@ -504,20 +500,14 @@ export default class extends Controller {
     })
   }
 
-  // Points markdown citation links at the cited page, as renderMarkdown does for the displayed links.
-  linkMarkdownCitations(text, sources) {
-    const sourcesByUrl = this.sourcesByUrl(sources)
-    return text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (link, citationText, url) => {
-      const source = sourcesByUrl.get(this.resolvedUrl(url))
-      return source ? `[${citationText}](${this.citationUrl(source, citationText)})` : link
-    })
+  // Every URL an answer may link to: each source's record URL and the page links its passages were
+  // cited by, resolved because the model may write a link as a path alone.
+  verifiedUrls(sources) {
+    return new Set(
+      sources.flatMap((source) => [source.url, ...(source.citations || [])]).map((url) => this.resolvedUrl(url))
+    )
   }
-
-  // Keys verified sources by absolute URL: the model may cite a source by its path alone.
-  sourcesByUrl(sources) {
-    return new Map(sources.map((source) => [this.resolvedUrl(source.url), source]))
-  }
-
+  
   resolvedUrl(url) {
     try {
       return new URL(url, document.baseURI).href
@@ -525,21 +515,7 @@ export default class extends Controller {
       return null
     }
   }
-
-  citationUrl(source, citationText) {
-    const page = citationText.match(/,\s+pp?\.\s+(\d+)/)?.[1]
-    const verifiedPages = Array.isArray(source.pages) ? source.pages.map(String) : []
-    if (!page || !verifiedPages.includes(page)) return source.url
-
-    // Opens the viewer at the cited file and page, as matching excerpt links do
-    // (MatchingExcerptsComponent#record_path).
-    const url = new URL(source.url, document.baseURI)
-    const filename = source.page_files?.[page]
-    if (filename) url.searchParams.set("filename", filename)
-    url.searchParams.set("page", page)
-    return url.toString()
-  }
-
+  
   openInNewTab(link) {
     link.target = "_blank"
   }

@@ -66,52 +66,33 @@ module Searchlight
 
         content = content.deep_symbolize_keys
         candidates = Array(content[:results]).map do |result|
-          {
-            title: result[:title],
-            url: result[:url],
-            pages: pages_from(result[:matched_chunks]),
-            page_files: page_files_from(result[:matched_chunks]),
-            evidence: Array(result[:matched_chunks]).any?
-          }
+          { title: result[:title], url: result[:url], chunks: Array(result[:matched_chunks]) }
         end
         candidates.concat(
           (Array(content[:passages]) + Array(content[:broad_passages])).map do |passage|
-            {
-              title: passage[:document_title] || passage[:document_id] || 'Catalog record',
-              url: passage[:url],
-              pages: pages_from([passage]),
-              page_files: page_files_from([passage]),
-              evidence: true
-            }
+            { title: passage[:document_title] || passage[:document_id], url: passage[:url], chunks: [passage] }
           end
         )
         if content[:document_id] && content[:url]
-          candidates << {
-            title: "Document #{content[:document_id]}",
-            url: content[:url],
-            pages: pages_from(content[:chunks]),
-            page_files: page_files_from(content[:chunks]),
-            evidence: Array(content[:chunks]).any?
-          }
+          candidates << { title: content[:title], url: content[:url], chunks: Array(content[:chunks]) }
         end
 
-        candidates.select! { |candidate| candidate[:evidence] } if require_evidence
+        candidates.select! { |candidate| candidate[:chunks].any? } if require_evidence
         candidates.each { |candidate| add_candidate(candidate, into) }
       end
 
+      # A source's citations are the page links the tools gave for its passages: with the source's own
+      # URL, the links an answer may cite it by.
       def add_candidate(candidate, into)
         return if candidate[:title].blank? || candidate[:url].blank?
 
-        existing_source = promote(candidate[:url], into) || into.find { |source| source[:url] == candidate[:url] }
-        if existing_source
-          merge_pages(existing_source, candidate[:pages], candidate[:page_files])
-          return
+        citations = candidate[:chunks].filter_map { |chunk| chunk.dig(:citation, :url) }
+        source = promote(candidate[:url], into) || into.find { |existing| existing[:url] == candidate[:url] }
+        unless source
+          source = { title: candidate[:title], url: candidate[:url] }
+          into << source
         end
-
-        source = { title: candidate[:title], url: candidate[:url] }
-        source[:pages] = candidate[:pages] if candidate[:pages].any?
-        source[:page_files] = candidate[:page_files] if candidate[:page_files].any?
-        into << source
+        source[:citations] = (Array(source[:citations]) + citations).uniq if citations.any?
       end
 
       # A seeded document a tool later returns was genuinely retrieved, so move it across tiers.
@@ -124,28 +105,6 @@ module Searchlight
         @seeded.delete(seeded_source)
         @sources << seeded_source
         seeded_source
-      end
-
-      def pages_from(chunks)
-        Array(chunks).flat_map { |chunk| Array(chunk[:pages]) }.compact_blank.map(&:to_s).uniq
-      end
-
-      # The file each page came from, so a citation of the page can open that file at it
-      # (chat_controller.js#citationUrl). A page number found in more than one file keeps the first.
-      def page_files_from(chunks)
-        Array(chunks).each_with_object({}) do |chunk, page_files|
-          filename = chunk[:filename].to_s
-          next if filename.blank?
-
-          Array(chunk[:pages]).compact_blank.each { |page| page_files[page.to_s] ||= filename }
-        end
-      end
-
-      def merge_pages(source, pages, page_files)
-        source[:pages] = (Array(source[:pages]) + pages).uniq if pages.any?
-        return if page_files.empty?
-
-        source[:page_files] = (source[:page_files] || {}).merge(page_files) { |_page, first_file, _file| first_file }
       end
 
       def bounded_sources(sources)

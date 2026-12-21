@@ -69,9 +69,10 @@ module Searchlight
                   document_id: { type: 'string' },
                   document_title: { type: 'string' },
                   collection: { type: 'string' },
-                  url: { type: 'string' }
+                  url: { type: 'string' },
+                  citation: Citation::SCHEMA
                 },
-                required: ['rank'],
+                required: %w[rank citation],
                 additionalProperties: false
               }
             }
@@ -168,6 +169,8 @@ module Searchlight
       def format_passage(document, rank, parents, controller)
         document_id = parent_id(document)
         parent = parents[document_id]
+        title = field_value(parent, %w[title_display_tesi title_tesi title_tsim])
+        pages = ChunkPages.pages(document).presence
         {
           rank: rank,
           text: document['chunk_text_tesi'],
@@ -175,11 +178,13 @@ module Searchlight
           chunk_id: document.id || document['id'],
           chunk_index: document['chunk_index_i'],
           filename: document['filename_ss'],
-          pages: ChunkPages.pages(document).presence,
+          pages: pages,
           document_id: document_id,
-          document_title: field_value(parent, %w[title_display_tesi title_tesi title_tsim]),
+          document_title: title,
           collection: field_value(parent, ['collection_title_ss']),
-          url: (controller.solr_document_url(document_id) if document_id)
+          url: controller.solr_document_url(document_id),
+          citation: Citation.for(controller:, document_id:, title: title || document_id,
+                                 filename: document['filename_ss'], pages:)
         }.compact
       end
 
@@ -211,7 +216,7 @@ module Searchlight
           ].compact.join(', ')
           "#{passage[:rank]}. #{source} (#{location}, score #{passage[:score]})\n   " \
             "#{passage[:text]}\n   " \
-            "Source: #{passage[:url]}"
+            "Cite as: #{Citation.markdown(passage[:citation])}"
         end
         "#{header}\n\n#{passages.join("\n\n")}"
       end

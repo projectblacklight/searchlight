@@ -93,7 +93,12 @@ bundle exec rake searchlight:demo
 The first run generates the application in `.internal_test_app`. Then open http://localhost:3000.
 
 `rake searchlight:demo` leaves the index alone. `rake searchlight:server` and `rake ci` replace
-everything in Solr with the test fixtures, so after running either of them, publish again.
+everything in Solr with the test fixtures. After running either of them, publish again with `--force`, since
+the harvester otherwise skips documents it has already published:
+
+```shell
+uv run --env-file demo/stanford.env searchlight-harvest publish --manifest demo/manifest.csv --force
+```
 
 ## 6. Try it
 

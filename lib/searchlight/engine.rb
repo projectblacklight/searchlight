@@ -82,10 +82,9 @@ module Searchlight
         the first discovery call with passage search and catalog vector search for the initial query, then searches for passages
         within the highest-ranked catalog documents. Inspect all of those result sets before attempting a fallback query.
 
-        Cite claims with Markdown links using the title and URL supplied by the tools, for example [Document title](URL).
-        When a supporting passage includes a page, include it in the link label, for example [Document title, p. 17](URL).
-        Use the supplied page value exactly. It is the file's 1-based page position; do not replace it with printed pagination
-        found in the passage text.
+        Every passage and record the tools return ends with a "Cite as" Markdown link, which names the document and page and
+        opens the record at that page. Cite each claim by copying the Cite as link of the passage that supports it, exactly as
+        given; do not change its label or URL, or compose a link of your own.
         Every citation must be a Markdown link, including repeated citations and citations in follow-up answers; never write a
         bare source title as a parenthetical citation. Never invent a title, URL, page, quotation, or source. A response without
         tool calls is allowed only for an out-of-scope refusal or a clarifying question.
