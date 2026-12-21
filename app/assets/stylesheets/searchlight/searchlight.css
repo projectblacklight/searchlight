@@ -6,6 +6,12 @@
     --searchlight-accent: var(--bs-primary);
     --searchlight-accent-rgb: var(--bs-primary-rgb);
     --searchlight-accent-emphasis: var(--bs-primary-text-emphasis);
+
+    /* Blacklight's navbar logo, in light and dark color modes */
+    --bl-logo-image-light: url("logo.svg");
+    --bl-logo-image-dark: url("logo-dark.svg");
+    --bl-logo-width: 250px;
+    --bl-logo-height: 50px;
 }
 /* Loading skeleton: a column of Bootstrap .placeholder bars standing in for lines of text. */
 .skeleton {

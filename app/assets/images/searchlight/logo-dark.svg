@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 60" width="300" height="60" role="img" aria-label="Searchlight">
+  <!-- Left barrel: rect(-8,-5,16,10) rotated -50 deg around (21,48) -->
+  <path d="M12.0 50.9 L22.3 38.7 L30.0 45.1 L19.7 57.3 Z" fill="#dee2e6"/>
+  <!-- Left beam: polygon(8,-4.5 42,-8 42,8 8,4.5) rotated -50 deg around (21,48) -->
+  <path d="M22.7 39.0 L41.9 10.7 L54.1 21.0 L29.6 44.8 Z" fill="#dee2e6" opacity="0.2"/>
+  <!-- Right barrel: rect(-8,-5,16,10) rotated -130 deg around (55,48) -->
+  <path d="M64.0 50.9 L53.7 38.7 L46.0 45.1 L56.3 57.3 Z" fill="#dee2e6"/>
+  <!-- Right beam: polygon(8,-4.5 42,-8 42,8 8,4.5) rotated -130 deg around (55,48) -->
+  <path d="M53.3 39.0 L34.1 10.7 L21.9 21.0 L46.4 44.8 Z" fill="#dee2e6" opacity="0.2"/>
+  <text x="76" y="39" font-family="system-ui, -apple-system, sans-serif" font-size="25" font-weight="700" fill="#dee2e6">Searchlight</text>
+</svg>
