@@ -16,7 +16,7 @@ module Searchlight
 
       # @param login_url [String, nil] given when the user cannot view restricted chunks but could log in, so their answers are
       #   drawn only from public sources
-      def initialize(messages:, controller: nil, completion_request_factory: nil, tool_runner: nil,
+      def initialize(messages:, controller:, completion_request_factory: nil, tool_runner: nil,
                      search_context: nil, login_url: nil)
         @history = MessageHistory.new(messages, search_context:)
         @login_url = login_url

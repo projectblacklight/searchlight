@@ -12,6 +12,9 @@ Rails.application.configure do
   # config.searchlight.llm.api_base = 'https://llm.example.edu/v1'
   # config.searchlight.llm.chat_model = 'gpt-5'
 
+  # Who may read restricted chunks; see Searchlight::ChunkPolicy.
+  # config.searchlight.chunk_policy = 'ChunkPolicy'
+
   # Chat limits; see Searchlight::Engine for all of them.
   # config.searchlight.chat.max_tool_rounds = 6
 end

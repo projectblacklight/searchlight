@@ -3,23 +3,29 @@
 module Searchlight
   # Mixed into the application's ApplicationController by the install generator.
   #
-  # Connects Searchlight to the application's authorization: override #can_view_restricted_chunks?
-  # and #searchlight_login_url there. Each text chunk is indexed with public_bsi: true for chunks
-  # anyone may read, false for restricted ones. Users who cannot view restricted chunks get search
-  # excerpts, chat evidence, and MCP results drawn only from public chunks.
+  # Connects Searchlight to the application's authorization. config.searchlight.chunk_policy decides
+  # who may read restricted chunks (see Searchlight::ChunkPolicy); override #searchlight_authorization_context
+  # to build it with something other than current_user, and #searchlight_login_url to offer a login.
   module Controller
     extend ActiveSupport::Concern
 
     included do
-      helper_method :can_view_restricted_chunks?, :searchlight_login_url, :search_result_documents,
+      helper_method :searchlight_chunk_policy, :searchlight_login_url, :search_result_documents,
                     :render_ask_ai_about_results?, :ask_ai_search_params, :chat_search_params
     end
 
     private
 
-    # @return [Boolean] whether the current user may read restricted (public_bsi:false) chunks
-    def can_view_restricted_chunks?
-      false
+    # @return [Searchlight::ChunkPolicy] the policy for the current user
+    def searchlight_chunk_policy
+      @searchlight_chunk_policy ||= Searchlight.chunk_policy.new(**searchlight_authorization_context)
+    end
+
+    # The arguments the chunk policy is built with. Like Blacklight, Searchlight works in applications
+    # without authentication, where there is no current_user.
+    # @return [Hash]
+    def searchlight_authorization_context
+      { user: (current_user if respond_to?(:current_user)) }
     end
 
     # Where a user who cannot view restricted chunks can log in to see them.

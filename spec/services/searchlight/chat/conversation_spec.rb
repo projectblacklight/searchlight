@@ -66,6 +66,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     ).and_return(text: 'No catalog results', structured_content: { results: [] })
 
     stream = described_class.new(
+      controller: searchlight_controller,
       messages: [{ role: 'user', content: question }],
       completion_request_factory: client,
       tool_runner:
@@ -143,6 +144,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     )
 
     described_class.new(
+      controller: searchlight_controller,
       messages: [{ role: 'user', content: question }],
       completion_request_factory: client,
       tool_runner:
@@ -177,6 +179,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     allow(tool_runner).to receive(:call).and_return(text: 'No results', structured_content: { results: [], passages: [] })
 
     described_class.new(
+      controller: searchlight_controller,
       messages: [{ role: 'user', content: question }],
       completion_request_factory: client,
       tool_runner:
@@ -194,6 +197,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     allow(tool_runner).to receive(:call)
 
     stream = described_class.new(
+      controller: searchlight_controller,
       messages: [{ role: 'user', content: 'Write application code' }],
       completion_request_factory: client,
       tool_runner:
@@ -213,6 +217,7 @@ RSpec.describe Searchlight::Chat::Conversation do
       allow(tool_runner).to receive(:call).and_return(text: 'An audition', structured_content: { results: [] })
 
       stream = described_class.new(
+        controller: searchlight_controller,
         messages: [{ role: 'user', content: question }],
         completion_request_factory: client,
         tool_runner:
@@ -234,6 +239,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     client.enqueue(content: 'An unfinished answer', deltas: ['An unfinished answer'], finish_reason: 'length')
 
     stream = described_class.new(
+      controller: searchlight_controller,
       messages: [{ role: 'user', content: 'Give me a long answer' }],
       completion_request_factory: client,
       tool_runner:
@@ -248,6 +254,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     client.enqueue(content: 'Frogs are amphibians.', deltas: ['Frogs are amphibians.'])
 
     stream = described_class.new(
+      controller: searchlight_controller,
       messages: [{ role: 'user', content: 'What are frogs?' }],
       completion_request_factory: client,
       tool_runner:,
@@ -266,6 +273,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     client.enqueue(content: 'Frogs are amphibians.', deltas: ['Frogs are amphibians.'])
 
     stream = described_class.new(
+      controller: searchlight_controller,
       messages: [{ role: 'user', content: 'What are frogs?' }],
       completion_request_factory: client,
       tool_runner:
@@ -285,6 +293,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     )
 
     stream = described_class.new(
+      controller: searchlight_controller,
       messages: [{ role: 'user', content: 'Tell me everything about frogs' }],
       completion_request_factory: client,
       tool_runner:
@@ -299,6 +308,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     client.enqueue(finish_reason: 'length')
 
     stream = described_class.new(
+      controller: searchlight_controller,
       messages: [{ role: 'user', content: 'Give me a long answer' }],
       completion_request_factory: client,
       tool_runner:
@@ -316,6 +326,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     allow(client).to receive(:stream_completion).and_raise(Net::ReadTimeout)
 
     stream = described_class.new(
+      controller: searchlight_controller,
       messages: [{ role: 'user', content: 'Which frog?' }],
       completion_request_factory: client,
       tool_runner:
@@ -353,6 +364,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     )
 
     stream = described_class.new(
+      controller: searchlight_controller,
       messages: [{ role: 'user', content: 'What milestone did Professor X discuss?' }],
       completion_request_factory: client,
       tool_runner:
@@ -381,6 +393,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     )
 
     stream = described_class.new(
+      controller: searchlight_controller,
       messages: [{ role: 'user', content: 'Which frog?' }],
       completion_request_factory: client,
       tool_runner:
@@ -404,6 +417,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     )
 
     stream = described_class.new(
+      controller: searchlight_controller,
       messages: [{ role: 'user', content: 'Who fell while descending Mount Damavand?' }],
       completion_request_factory: client,
       tool_runner:
@@ -435,6 +449,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     )
 
     stream = described_class.new(
+      controller: searchlight_controller,
       messages: [{ role: 'user', content: 'Where does the decisive evidence appear?' }],
       completion_request_factory: client,
       tool_runner:
@@ -457,6 +472,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     )
 
     described_class.new(
+      controller: searchlight_controller,
       messages: [{ role: 'user', content: 'Compare frogs and toads' }],
       completion_request_factory: client,
       tool_runner:
@@ -486,6 +502,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     )
 
     stream = described_class.new(
+      controller: searchlight_controller,
       messages: [{ role: 'user', content: 'Which frog?' }],
       completion_request_factory: client,
       tool_runner:
@@ -509,6 +526,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     allow(tool_runner).to receive(:call).and_return(text: 'No result', structured_content: { results: [] })
 
     stream = described_class.new(
+      controller: searchlight_controller,
       messages: [{ role: 'user', content: 'Which frog?' }],
       completion_request_factory: client,
       tool_runner:
@@ -523,6 +541,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     allow(client).to receive(:stream_completion).and_raise(Errno::EPIPE)
 
     stream = described_class.new(
+      controller: searchlight_controller,
       messages: [{ role: 'user', content: 'Which frog?' }],
       completion_request_factory: client,
       tool_runner:
@@ -536,6 +555,7 @@ RSpec.describe Searchlight::Chat::Conversation do
     allow(Rails.logger).to receive(:info)
     allow(client).to receive(:stream_completion).and_raise(StandardError, 'LiteLLM is down')
     events = described_class.new(
+      controller: searchlight_controller,
       messages: [{ role: 'user', content: 'Which frog?' }],
       completion_request_factory: client,
       tool_runner:
@@ -569,6 +589,7 @@ RSpec.describe Searchlight::Chat::Conversation do
 
     def run(question)
       events = Searchlight::Chat::Conversation.new(
+        controller: searchlight_controller,
         messages: [{ role: 'user', content: question }],
         completion_request_factory: client.method(:call),
         tool_runner:,

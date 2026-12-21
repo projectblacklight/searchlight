@@ -82,7 +82,7 @@ module Searchlight
     # @return [Array<Hash>, Array<Symbol>] the matching excerpts for one result; never nil
     def matching_excerpts_for(document)
       excerpts = @matching_excerpts.fetch(document.id, [])
-      if !can_view_restricted_chunks? && excerpts.any? { |excerpt| excerpt[:public] == false }
+      if !searchlight_chunk_policy.view_restricted? && excerpts.any? { |excerpt| excerpt[:public] == false }
         return [MatchingExcerptsComponent::RESTRICTED]
       end
 

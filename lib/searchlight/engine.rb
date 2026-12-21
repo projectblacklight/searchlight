@@ -13,6 +13,7 @@ module Searchlight
     # The Blacklight controller whose configuration (repository, facets, search builder) is used by
     # the chat, MCP, and matching excerpt features.
     config.searchlight.catalog_controller = 'CatalogController'
+    config.searchlight.chunk_policy = 'Searchlight::ChunkPolicy'
 
     # How the corpus is named to users, to the chat model, and to MCP clients.
     config.searchlight.collection_name = 'the digital collections'

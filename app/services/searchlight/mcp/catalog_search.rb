@@ -62,7 +62,7 @@ module Searchlight
         }
       end
 
-      def search(query:, search_type: 'hybrid', rows: 10, filters: {}, controller: nil)
+      def search(query:, controller:, search_type: 'hybrid', rows: 10, filters: {})
         config = Searchlight.catalog_controller.blacklight_config
         params = search_params(query, search_type, rows, filters)
         state = Blacklight::SearchState.new(params, config, controller)

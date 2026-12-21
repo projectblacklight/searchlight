@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Searchlight::Chat::ToolRunner do
-  subject(:runner) { described_class.new }
+  subject(:runner) { described_class.new(controller: searchlight_controller) }
 
   it "publishes only the application's MCP tools to the model" do
     expect(runner.definitions.pluck(:function).pluck(:name)).to eq(
@@ -34,7 +34,7 @@ RSpec.describe Searchlight::Chat::ToolRunner do
       structured_content: { results: [{ title: 'Frogs', url: '/catalog/1' }] }
     }
     allow(Searchlight::Mcp::CatalogSearch).to receive(:search).with(
-      controller: nil,
+      controller: searchlight_controller,
       query: 'frogs',
       search_type: 'vector',
       rows: 2
@@ -45,7 +45,7 @@ RSpec.describe Searchlight::Chat::ToolRunner do
 
   it 'preserves an explicit non-vector catalog search type' do
     allow(Searchlight::Mcp::CatalogSearch).to receive(:search).with(
-      controller: nil,
+      controller: searchlight_controller,
       query: 'Exact Title',
       search_type: 'keyword'
     ).and_return(text: 'Found title', structured_content: { results: [] })
@@ -53,7 +53,7 @@ RSpec.describe Searchlight::Chat::ToolRunner do
     runner.call(name: 'catalog_search_tool', arguments: { 'query' => 'Exact Title', 'search_type' => 'keyword' })
 
     expect(Searchlight::Mcp::CatalogSearch).to have_received(:search).with(
-      controller: nil,
+      controller: searchlight_controller,
       query: 'Exact Title',
       search_type: 'keyword'
     )

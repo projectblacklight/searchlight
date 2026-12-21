@@ -70,7 +70,7 @@ module Searchlight
         }
       end
 
-      def retrieve(document_id:, limit: DEFAULT_LIMIT, cursor: nil, controller: nil)
+      def retrieve(document_id:, controller:, limit: DEFAULT_LIMIT, cursor: nil)
         limit = normalized_limit(limit)
         offset = decode_cursor(cursor, document_id)
         response = Searchlight.catalog_controller.blacklight_config.repository.search(
@@ -82,7 +82,7 @@ module Searchlight
 
         structured_content = {
           document_id: document_id,
-          url: record_url(controller, document_id),
+          url: controller.solr_document_url(document_id),
           total_chunks: response.total,
           returned_chunks: chunks.length,
           chunks: chunks,
@@ -146,12 +146,6 @@ module Searchlight
         payload['offset']
       rescue JSON::ParserError, ArgumentError
         raise ArgumentError, "Invalid cursor for document #{document_id}"
-      end
-
-      def record_url(controller, document_id)
-        return controller.solr_document_url(document_id) if controller
-
-        Rails.application.routes.url_helpers.solr_document_path(document_id)
       end
 
       def result_text(result)

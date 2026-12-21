@@ -81,7 +81,7 @@ module Searchlight
         }
       end
 
-      def search(query:, document_ids: [], exclude_document_ids: [], limit: DEFAULT_LIMIT, controller: nil)
+      def search(query:, controller:, document_ids: [], exclude_document_ids: [], limit: DEFAULT_LIMIT)
         limit = normalized_limit(limit)
         embedding = query_embedding(query)
         response = Searchlight.catalog_controller.blacklight_config.repository.search(
@@ -179,7 +179,7 @@ module Searchlight
           document_id: document_id,
           document_title: field_value(parent, %w[title_display_tesi title_tesi title_tsim]),
           collection: field_value(parent, ['collection_title_ss']),
-          url: record_url(controller, document_id)
+          url: (controller.solr_document_url(document_id) if document_id)
         }.compact
       end
 
@@ -192,13 +192,6 @@ module Searchlight
           return value if value.present?
         end
         nil
-      end
-
-      def record_url(controller, document_id)
-        return unless document_id
-        return controller.solr_document_url(document_id) if controller
-
-        Rails.application.routes.url_helpers.solr_document_path(document_id)
       end
 
       def normalized_limit(limit)

@@ -4,7 +4,7 @@ require 'spec_helper'
 
 RSpec.describe Searchlight::Chat::PageComponent, type: :component do
   def search_context(query: 'frogs', total: 417)
-    Searchlight::Chat::SearchContext.new({ version: 1, query:, total:, page: 1, per_page: 20, page_size: 0, documents: [] })
+    Searchlight::Chat::SearchContext.new({ version: 1, query:, total:, page: 1, per_page: 20, page_size: 0, documents: [] }, controller: searchlight_controller)
   end
 
   it 'autostarts a submitted question' do

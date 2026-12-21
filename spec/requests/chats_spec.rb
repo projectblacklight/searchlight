@@ -63,7 +63,7 @@ RSpec.describe 'Searchlight::Chat' do
 
       field = response.parsed_body.at_css('input[name="context_token"]')
       expect(field['data-chat-target']).to eq('contextToken')
-      expect(Searchlight::Chat::SearchContext.from_token(field['value']).query).to eq('frogs')
+      expect(Searchlight::Chat::SearchContext.from_token(field['value'], controller: searchlight_controller).query).to eq('frogs')
     end
 
     it 'keeps the active filters visible and available to remove' do

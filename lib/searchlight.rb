@@ -22,4 +22,9 @@ module Searchlight
   def self.catalog_controller
     config.catalog_controller.constantize
   end
+
+  # @return [Class] the Searchlight::ChunkPolicy (or compatible) class that decides access to restricted chunks
+  def self.chunk_policy
+    config.chunk_policy.constantize
+  end
 end

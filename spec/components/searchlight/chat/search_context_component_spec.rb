@@ -8,7 +8,8 @@ RSpec.describe Searchlight::Chat::SearchContextComponent, type: :component do
       { version: 1, query: 'frogs', total: 417, page: 1, per_page: 20, page_size: 2,
         filters: [{ label: 'Collection', values: ['Frog Oral Histories'] }],
         documents: [{ id: 'bb112zx3193', title: 'Frog interview', collection: 'Frog Oral Histories' }],
-        search_params: { q: 'frogs' } }
+        search_params: { q: 'frogs' } },
+      controller: searchlight_controller
     )
   end
 

@@ -62,15 +62,15 @@ module Searchlight
             Mcp::Tools::START_INSTRUMENTATION_EVENT,
             tool_name: definition[:name],
             input: arguments.deep_dup,
-            request_id: context&.dig(:request_id)
+            request_id: context[:request_id]
           )
           ActiveSupport::Notifications.instrument(
             Mcp::Tools::INSTRUMENTATION_EVENT,
             tool_name: definition[:name],
             input: arguments.deep_dup,
-            request_id: context&.dig(:request_id)
+            request_id: context[:request_id]
           ) do |payload|
-            result = handler.call(controller: context&.dig(:controller), **arguments)
+            result = handler.call(controller: context[:controller], **arguments)
             result_key = definition[:logged_result_key]
             if result_key
               payload[:results] = Array(result.dig(:structured_content, result_key)).first(

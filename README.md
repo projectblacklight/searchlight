@@ -52,32 +52,39 @@ Settings live in `config.searchlight` (see `config/initializers/searchlight.rb` 
 | `mcp_allowed_hosts` | `MCP_ALLOWED_HOSTS` | none |
 | `collection_name` | | `the digital collections` |
 | `catalog_controller` | | `CatalogController` |
+| `chunk_policy` | | `Searchlight::ChunkPolicy` |
 | `chat.*` | | the system prompt and the tool-call, token and history limits |
 
 The embedding model and dimensions must match the ones the harvester indexed with. The Solr schema's `vector` field is 768-dimensional.
 
 ### Restricted passages
 
-Chunks indexed with `public_bsi: false` are only shown to users who are allowed to see them. Override these two methods in `ApplicationController` to connect Searchlight to your own authentication:
+Chunks indexed with `public_bsi: false` are only shown to users who are allowed to see them. A policy class makes that decision, in the style of [Action Policy](https://actionpolicy.evilmartians.io). The default, `Searchlight::ChunkPolicy`, keeps restricted chunks from everyone. To change that, subclass it and configure your class:
 
 ```ruby
-class ApplicationController < ActionController::Base
-  include Blacklight::Controller
-  include Searchlight::Controller
-
-  # Whether the current user may see restricted chunks in excerpts, chat and MCP results.
-  def can_view_restricted_chunks?
-    current_user.present?
-  end
-
-  # Where to send a user who could see more after logging in. Return nil to never offer a login link.
-  def searchlight_login_url(return_to:)
-    new_user_session_path(return_to:)
+# app/policies/chunk_policy.rb
+class ChunkPolicy < Searchlight::ChunkPolicy
+  # Whether the user may see restricted chunks in excerpts, chat and MCP results.
+  def view_restricted?
+    user.present?
   end
 end
 ```
 
-Both methods are also available as view helpers.
+```ruby
+# config/initializers/searchlight.rb
+Rails.application.config.searchlight.chunk_policy = 'ChunkPolicy'
+```
+
+The policy is built with `user: current_user`. If your application already uses Action Policy, an `ActionPolicy::Base` subclass with a `view_restricted?` rule works as well. To build the policy from something other than `current_user`, override `searchlight_authorization_context` in `ApplicationController`. It returns the keyword arguments for the policy's constructor.
+
+To offer a login link to users who could see more after logging in, override `searchlight_login_url` in `ApplicationController`:
+
+```ruby
+def searchlight_login_url(return_to:)
+  new_user_session_path(return_to:)
+end
+```
 
 ## The index
 

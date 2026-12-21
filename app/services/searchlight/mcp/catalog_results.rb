@@ -25,14 +25,6 @@ module Searchlight
         }
       end
 
-      # Public so Chat::SearchContext builds carried-document URLs identically: dedupe and citation
-      # matching are both exact on URL.
-      def record_url(controller, id)
-        return controller.solr_document_url(id) if controller
-
-        Rails.application.routes.url_helpers.solr_document_path(id)
-      end
-
       private
 
       def format_document(document, controller, matched_chunks)
@@ -46,7 +38,7 @@ module Searchlight
           collection: field_value(document, ['collection_title_ss']),
           child_count: document['child_count_i'],
           matched_chunks: matched_chunks[id].presence,
-          url: record_url(controller, id)
+          url: controller.solr_document_url(id)
         }.compact
       end
 

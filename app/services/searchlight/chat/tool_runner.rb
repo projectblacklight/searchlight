@@ -10,7 +10,7 @@ module Searchlight
         type properties required items enum description minimum maximum minLength maxLength minItems maxItems
       ].freeze
 
-      def initialize(controller: nil)
+      def initialize(controller:)
         @controller = controller
       end
 
@@ -96,7 +96,7 @@ module Searchlight
           Mcp::Tools::INSTRUMENTATION_EVENT,
           tool_name: definition[:name],
           input: arguments.deep_dup,
-          request_id: @controller&.request&.uuid,
+          request_id: @controller.request.uuid,
           &
         )
       end
@@ -106,7 +106,7 @@ module Searchlight
           Mcp::Tools::START_INSTRUMENTATION_EVENT,
           tool_name: definition[:name],
           input: arguments.deep_dup,
-          request_id: @controller&.request&.uuid
+          request_id: @controller.request.uuid
         )
       end
 

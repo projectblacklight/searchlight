@@ -21,7 +21,7 @@ module Searchlight
       end
 
       # @return [SearchContext, nil] nil when there is nothing to carry, or the search cannot run
-      def self.from_search_params(search_params, selected_ids: nil, controller: nil)
+      def self.from_search_params(search_params, controller:, selected_ids: nil)
         attributes = unwrap(search_params)
         return nil if attributes.blank?
 
@@ -37,7 +37,7 @@ module Searchlight
       # @param excluded_ids [Array<String>] dropped documents; safe from the browser because they
       #   can only subtract from the signed set
       # @return [SearchContext, nil] nil for a missing, tampered, or expired token
-      def self.from_token(token, excluded_ids: nil, controller: nil)
+      def self.from_token(token, controller:, excluded_ids: nil)
         return nil if token.blank?
 
         payload = verifier.verified(token.to_s)&.deep_symbolize_keys
@@ -148,7 +148,7 @@ module Searchlight
       end
       private_class_method :document_limit
 
-      def initialize(payload, excluded_ids: nil, controller: nil)
+      def initialize(payload, controller:, excluded_ids: nil)
         @payload = payload
         @excluded_ids = Array(excluded_ids).grep(String)
         @controller = controller
@@ -175,7 +175,7 @@ module Searchlight
       # Everything the token carries, including removed results. The prompt gets #documents instead.
       def carried_documents
         @carried_documents ||= Array(@payload[:documents]).map do |document|
-          document.merge(url: Mcp::CatalogResults.record_url(@controller, document[:id]))
+          document.merge(url: @controller.solr_document_url(document[:id]))
         end
       end
 

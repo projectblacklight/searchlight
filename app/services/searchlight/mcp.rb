@@ -18,11 +18,10 @@ module Searchlight
       }
     end
 
-    # Users who can view restricted chunks may read every chunk. Anyone else, including a caller with no controller,
-    # only gets public chunks.
+    # Users the chunk policy lets view restricted chunks may read every chunk. Anyone else only gets public chunks.
     # @return [String, nil] a Solr filter query restricting child chunks, or nil for no restriction
     def self.chunk_access_filter(controller)
-      PUBLIC_CHUNK_FILTER unless controller&.helpers&.can_view_restricted_chunks?
+      PUBLIC_CHUNK_FILTER unless controller.helpers.searchlight_chunk_policy.view_restricted?
     end
   end
 end

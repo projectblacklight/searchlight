@@ -36,7 +36,7 @@ module Searchlight
     # Answers for users who cannot view restricted chunks only draw on public ones, so they link to a login that returns here and
     # asks the latest question again. The transcript lives in the browser and cannot come along.
     def login_url_for(messages, search_context)
-      return if can_view_restricted_chunks?
+      return if searchlight_chunk_policy.view_restricted?
 
       question = messages.rfind { |message| message['role'] == 'user' }&.dig('content')
       return_to = chat_path({ q: question, search: search_context&.search_params.presence }.compact)
