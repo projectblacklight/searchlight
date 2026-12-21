@@ -1,0 +1,4 @@
+# frozen_string_literal: true
+
+# The test application indexes and displays Stanford (Cocina) records.
+gem 'cocina_display', '~> 3.0'

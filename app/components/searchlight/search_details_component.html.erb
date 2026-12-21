@@ -1,0 +1,12 @@
+<%# text-body-secondary meets WCAG AA contrast. %>
+<p class="search-details small text-body-secondary mt-3">
+  Search strategy: <%= search_type %>
+  <% if (lookup = embedding_lookup) %>
+    · Query embedding: <%= number_with_delimiter(lookup[:duration_ms].round) %> ms
+    (<%= lookup[:cached] ? "cached" : "not cached" %>)
+  <% end %>
+  <% if (solr = solr_request) %>
+    · Solr: <%= number_with_delimiter(solr[:duration_ms].round) %> ms
+    <% if solr[:qtime_ms] %>(QTime <%= number_with_delimiter(solr[:qtime_ms]) %> ms)<% end %>
+  <% end %>
+</p>

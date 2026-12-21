@@ -1,0 +1,29 @@
+name: Ruby
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+      - run: bundle install
+      - run: bundle exec rake rubocop
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+      # engine_cart adds the generated test app's gems to the bundle, so install without a frozen lockfile.
+      - run: bundle install
+      # Generates .internal_test_app, starts Solr 10.1 with docker compose, loads fixtures and runs the specs.
+      - run: bundle exec rake ci

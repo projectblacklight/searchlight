@@ -1,0 +1,8 @@
+<% if render_ai_summary? %>
+  <%= render Searchlight::AiSummaryComponent.new(query:, documents:) %>
+  <%= render Searchlight::MatchingExcerptsLoaderComponent.new(query:, documents:) %>
+<% end %>
+<%= render_parent %>
+<% if query.present? %>
+  <%= render Searchlight::SearchDetailsComponent.new(search_type: helpers.params[:search_type]) %>
+<% end %>

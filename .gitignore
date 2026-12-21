@@ -1,0 +1,16 @@
+/.bundle/
+/.internal_test_app/
+/coverage/
+/pkg/
+/tmp/
+/spec/examples.txt
+/Gemfile.lock
+*.gem
+.DS_Store
+# harvester (Python)
+/harvester/.venv/
+/harvester/.searchlight-harvest/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/

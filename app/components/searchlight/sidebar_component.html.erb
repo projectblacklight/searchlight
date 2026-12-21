@@ -1,0 +1,5 @@
+<%= render_parent %>
+<% if helpers.render_ask_ai_about_results? %>
+  <%= render Searchlight::AskAiAboutResultsComponent.new(href: helpers.chat_path(search: helpers.ask_ai_search_params),
+                                                         results: response.documents.present?) %>
+<% end %>

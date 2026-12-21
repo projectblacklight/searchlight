@@ -1,0 +1,126 @@
+plugins:
+  - rubocop-capybara
+  - rubocop-rails
+  - rubocop-rspec
+  - rubocop-rspec_rails
+
+AllCops:
+  TargetRubyVersion: 4.0
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - ".internal_test_app/**/*"
+    - "harvester/**/*"
+    - "pkg/**/*"
+    - "vendor/**/*"
+
+Layout/LineLength:
+  Max: 140
+  Exclude:
+    - spec/**/*
+
+Metrics/AbcSize:
+  Max: 46
+
+Metrics/ClassLength:
+  Max: 250
+
+Metrics/CyclomaticComplexity:
+  Max: 15
+
+Metrics/MethodLength:
+  Max: 40
+
+Metrics/ModuleLength:
+  Max: 250
+
+Metrics/ParameterLists:
+  CountKeywordArgs: false
+
+Metrics/PerceivedComplexity:
+  Max: 15
+
+Metrics/BlockLength:
+  Max: 40
+  Exclude:
+    - "spec/**/*"
+    - "*.gemspec"
+    - "lib/tasks/**/*"
+
+RSpec/NestedGroups:
+  Max: 4
+
+RSpec/MultipleMemoizedHelpers:
+  Max: 10
+
+Rails/ApplicationController:
+  Enabled: false
+
+# Rewrites `->(event, data) { yield event, data }` into invalid Ruby.
+Style/ExplicitBlockArgument:
+  Enabled: false
+
+Naming/FileName:
+  Exclude:
+    - lib/blacklight-searchlight.rb
+
+Naming/MethodParameterName:
+  AllowedNames: [q, b, id, to, mm]
+
+# The concerns add callbacks for actions the including Blacklight controllers define.
+Rails/LexicallyScopedActionFilter:
+  Exclude:
+    - app/controllers/concerns/**/*
+
+# Traject configuration files are evaluated in the context of a Traject::Indexer.
+Style/MixinUsage:
+  Exclude:
+    - lib/searchlight/sources/stanford/traject_config.rb
+
+# The specs below came from sul-dlss/semantic-search, which used rubocop-rails-omakase.
+RSpec/AnyInstance:
+  Enabled: false
+
+RSpec/DescribeClass:
+  Exclude:
+    - spec/initializers/**/*
+    - spec/requests/**/*
+    - spec/system/**/*
+
+RSpec/MessageSpies:
+  Enabled: false
+
+RSpec/SubjectStub:
+  Enabled: false
+
+RSpec/InstanceVariable:
+  Enabled: false
+
+RSpec/ExampleLength:
+  Max: 80
+
+RSpec/MultipleExpectations:
+  Max: 12
+
+RSpec/SpecFilePathFormat:
+  Exclude:
+    - spec/models/searchlight/sources/stanford/document_spec.rb
+
+Lint/EmptyBlock:
+  Exclude:
+    - spec/**/*
+
+Style/MultilineBlockChain:
+  Enabled: false
+
+Naming/VariableNumber:
+  Exclude:
+    - spec/**/*
+
+Style/SafeNavigationChainLength:
+  Exclude:
+    - spec/**/*
+
+RSpec/MultipleDescribes:
+  Exclude:
+    - spec/models/searchlight/combined_query_repository_spec.rb

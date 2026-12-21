@@ -1,0 +1,217 @@
+{
+  "access": {
+    "controlledDigitalLending": false,
+    "copyright": "All rights reserved. Copyright belongs to the publisher or the author(s).",
+    "download": "world",
+    "useAndReproductionStatement": "Users are free to download publications in the Berman Archive for personal use.",
+    "view": "world"
+  },
+  "administrative": {
+    "hasAdminPolicy": "druid:vs561ps3517"
+  },
+  "cocinaVersion": "0.130.0",
+  "created": "2024-08-22T08:54:12.000+00:00",
+  "description": {
+    "access": {
+      "url": [
+        {
+          "value": "http://www.ajc.org/"
+        }
+      ]
+    },
+    "adminMetadata": {
+      "contributor": [
+        {
+          "name": [
+            {
+              "code": "CSt",
+              "source": {
+                "code": "marcorg"
+              },
+              "uri": "http://id.loc.gov/vocabulary/organizations/cst"
+            }
+          ],
+          "role": [
+            {
+              "value": "original cataloging agency"
+            }
+          ],
+          "type": "organization"
+        }
+      ],
+      "language": [
+        {
+          "code": "eng",
+          "source": {
+            "code": "iso639-2b"
+          },
+          "uri": "http://id.loc.gov/vocabulary/iso639-2/eng",
+          "value": "English"
+        }
+      ]
+    },
+    "contributor": [
+      {
+        "name": [
+          {
+            "value": "Egon Mayer"
+          }
+        ],
+        "role": [
+          {
+            "value": "author"
+          }
+        ],
+        "type": "person"
+      },
+      {
+        "name": [
+          {
+            "value": "Carl Sheingold"
+          }
+        ],
+        "role": [
+          {
+            "value": "author"
+          }
+        ],
+        "type": "person"
+      }
+    ],
+    "event": [
+      {
+        "contributor": [
+          {
+            "name": [
+              {
+                "value": "American Jewish Committee (AJC)"
+              }
+            ],
+            "role": [
+              {
+                "value": "publisher"
+              }
+            ],
+            "type": "organization"
+          }
+        ],
+        "date": [
+          {
+            "type": "publication",
+            "value": "Jan 1 1979"
+          }
+        ],
+        "type": "publication"
+      }
+    ],
+    "form": [
+      {
+        "source": {
+          "value": "MODS resource types"
+        },
+        "type": "resource type",
+        "value": "text"
+      }
+    ],
+    "note": [
+      {
+        "type": "abstract",
+        "value": "The study sought to examine the impact of intermarriage on the couples involved and on their families, as well as on their ties to the Jewish community. More particularly the study tries to find whether intermarriage leads to a diminishing identification with Judaism and the Jewish community on the part of the Jewish spouse; whether intermarriage promotes conflict between marriage partners; whether intermarriage causes alienation between the Jewish spouse and his/her parents, siblings, extended family; how non-Jewish spouses feel about the introduction of Jewish content into their family lives and about efforts to provide Jewish observance at home."
+      }
+    ],
+    "purl": "https://purl.stanford.edu/zd240tq9137",
+    "subject": [
+      {
+        "type": "topic",
+        "value": "Family"
+      },
+      {
+        "type": "topic",
+        "value": "Intermarriage"
+      },
+      {
+        "type": "topic",
+        "value": "Marriage"
+      },
+      {
+        "type": "topic",
+        "value": "Population and Demographics"
+      },
+      {
+        "type": "topic",
+        "value": "Families"
+      },
+      {
+        "type": "topic",
+        "value": "Culture and Identity"
+      },
+      {
+        "type": "topic",
+        "value": "Intergroup Relations"
+      },
+      {
+        "type": "place",
+        "value": "United States"
+      }
+    ],
+    "title": [
+      {
+        "value": "Intermarriage and the Jewish Future: A National Study in Summary"
+      }
+    ]
+  },
+  "externalIdentifier": "druid:zd240tq9137",
+  "identification": {
+    "sourceId": "berman:245"
+  },
+  "label": "Intermarriage and the Jewish Future: A National Study in Summary",
+  "lock": "druid:zd240tq9137=12=2",
+  "modified": "2026-07-28T17:02:22.000+00:00",
+  "structural": {
+    "contains": [
+      {
+        "externalIdentifier": "zd240tq9137_1",
+        "label": "Document 1",
+        "structural": {
+          "contains": [
+            {
+              "access": {
+                "controlledDigitalLending": false,
+                "download": "world",
+                "view": "world"
+              },
+              "administrative": {
+                "publish": true,
+                "sdrPreserve": true,
+                "shelve": true
+              },
+              "correctedForAccessibility": false,
+              "externalIdentifier": "https://cocina.sul.stanford.edu/file/ab6f3dba-541a-47f4-8dc6-510c62787c59",
+              "filename": "IntermarriageAndTheJewishFuture.pdf",
+              "hasMessageDigests": [
+                {
+                  "digest": "94e3220865f6fff7e2122c7a56c0229a",
+                  "type": "md5"
+                },
+                {
+                  "digest": "6b70a0d8f080b71cfb3463a4438a86d373ef2f49",
+                  "type": "sha1"
+                }
+              ],
+              "hasMimeType": "application/pdf",
+              "label": "IntermarriageAndTheJewishFuture.pdf",
+              "sdrGeneratedText": false,
+              "size": 1914302,
+              "type": "https://cocina.sul.stanford.edu/models/file",
+              "version": 1
+            }
+          ]
+        },
+        "type": "https://cocina.sul.stanford.edu/models/resources/document",
+        "version": 1
+      }
+    ]
+  },
+  "type": "https://cocina.sul.stanford.edu/models/document",
+  "version": 6
+}

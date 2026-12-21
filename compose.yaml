@@ -1,0 +1,17 @@
+services:
+  solr:
+    image: solr:10.1
+    # Solr listens on the same port inside the container as on the host: the combined (hybrid)
+    # query handler sends itself a distributed request at the URL it was called with.
+    ports:
+      - "${SOLR_PORT:-8983}:${SOLR_PORT:-8983}"
+    volumes:
+      - ./solr/conf:/opt/solr/conf:ro
+    environment:
+      SOLR_PORT_LISTEN: "${SOLR_PORT:-8983}"
+      SOLR_JAVA_MEM: "-Xms256m -Xmx1024m"
+      SOLR_OPTS: "-Dsolr.security.allow.urls=127.0.0.1:${SOLR_PORT:-8983},localhost:${SOLR_PORT:-8983}"
+    command:
+      - solr-precreate
+      - searchlight
+      - /opt/solr/conf
