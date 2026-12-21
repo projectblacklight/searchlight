@@ -49,6 +49,15 @@ namespace :searchlight do
     end
   end
 
+  desc 'Run the test application against the documents already in Solr, at http://localhost:3000'
+  task demo: ['engine_cart:generate'] do
+    with_solr do
+      within_test_app do
+        system('bin/dev')
+      end
+    end
+  end
+
   desc 'Run the test application, with Solr and the fixtures, at http://localhost:3000'
   task server: ['engine_cart:generate'] do
     with_solr do

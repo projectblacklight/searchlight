@@ -33,10 +33,12 @@ class TestAppGenerator < Rails::Generators::Base
     initializer 'searchlight_test.rb', <<~RUBY
       # frozen_string_literal: true
 
-      # Specs stub every request to this API.
-      Rails.application.config.searchlight.llm.api_base = 'http://llm.test/v1'
-      Rails.application.config.searchlight.llm.api_key = 'test-key'
-      Rails.application.config.searchlight.llm.chat_model = 'test-chat-model'
+      # Specs stub every request to this API. Other environments read the SEARCHLIGHT_* variables.
+      if Rails.env.test?
+        Rails.application.config.searchlight.llm.api_base = 'http://llm.test/v1'
+        Rails.application.config.searchlight.llm.api_key = 'test-key'
+        Rails.application.config.searchlight.llm.chat_model = 'test-chat-model'
+      end
     RUBY
   end
 end

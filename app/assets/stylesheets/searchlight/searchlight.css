@@ -230,7 +230,9 @@
 }
 
 .matching-excerpt-text mark {
-    background-color: #fff2a8;
+    /* Bootstrap's highlight colors, which follow the light or dark color mode */
+    background-color: var(--bs-highlight-bg);
+    color: var(--bs-highlight-color);
     padding: 0 0.1em;
 }
 

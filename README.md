@@ -117,6 +117,10 @@ Beyond these, the parent fields are up to you: configure them in `CatalogControl
 
 These pieces load `cocina_display` only when they are used. Applications that use them should add `gem 'cocina_display'` to their Gemfile. The harvester's matching `stanford` source fetches metadata and files from PURL.
 
+## Demo
+
+[harvester/demo/README.md](harvester/demo/README.md) walks through harvesting 30 public items from the Stanford Digital Repository and searching them on a laptop, with the language models running locally in LM Studio.
+
 ## Development
 
 The test suite runs against an application that [engine_cart](https://github.com/cbeer/engine_cart) generates in `.internal_test_app`, with Solr running in docker compose.

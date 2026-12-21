@@ -48,6 +48,12 @@ uv run searchlight-harvest status --failed
 uv run searchlight-harvest retry --failed
 ```
 
+To try it with 30 sample items and local models in LM Studio, see [the demo guide](demo/README.md):
+
+```shell
+uv run --env-file demo/stanford.env searchlight-harvest run --manifest demo/manifest.csv
+```
+
 Building creates local Solr JSON documents. It does not write to Solr. Publish
 them after reviewing the build:
 
