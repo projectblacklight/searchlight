@@ -54,6 +54,12 @@ class CatalogController < ApplicationController
     config.add_show_field 'created', accessor: :publication_date, label: 'Created'
     config.add_show_field 'collection_title_ss', label: 'Collection', link_to_facet: true
     config.add_show_field 'abstracts', accessor: :abstracts, label: 'Abstract'
+    # An image's only text is the description the vision model wrote of it.
+    config.add_show_field 'image_description', label: 'Image description',
+                                               component: Searchlight::ChunkTextComponent,
+                                               include_in_request: false,
+                                               if: ->(_context, _config, document) { document['format_hsim']&.include?('Image') },
+                                               values: ->(_config, document, view_context) { view_context.chunk_texts_for(document) }
 
     config.add_search_field 'all_fields', label: 'All Fields'
 

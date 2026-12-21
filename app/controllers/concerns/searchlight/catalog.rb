@@ -10,7 +10,7 @@ module Searchlight
     included do
       # Run before Blacklight records or memoizes the search state.
       prepend_before_action :classify_search, only: :index
-      helper_method :matching_excerpts_for
+      helper_method :matching_excerpts_for, :chunk_texts_for
 
       configure_blacklight do |config|
         config.repository_class = Searchlight::CombinedQueryRepository
@@ -53,6 +53,12 @@ module Searchlight
       return [] unless formats.first == :html && params[:q].present?
 
       MatchingExcerptsComponent::PENDING
+    end
+
+    # The text of the document's file chunks the current user may read, for a show field (see
+    # Searchlight::ChunkTextComponent).
+    def chunk_texts_for(document)
+      RecordChunks.new(controller: self).texts(document.id)
     end
   end
 end
