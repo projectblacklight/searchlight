@@ -32,17 +32,6 @@ bin/rails generate blacklight:install --skip-solr   # if Blacklight isn't instal
 bin/rails generate searchlight:install
 ```
 
-The generator:
-
-- includes `Searchlight::Controller` in `ApplicationController`;
-- includes `Searchlight::Catalog` in `CatalogController`;
-- includes `Searchlight::SearchBuilderBehavior` in `SearchBuilder`;
-- mounts the routes;
-- imports the JavaScript and CSS;
-- copies the Solr configuration to `solr/conf` and adds a `compose.yaml` that runs Solr 10.1;
-- points `config/blacklight.yml` at the `searchlight` core;
-- adds `config/initializers/searchlight.rb`.
-
 Start Solr with:
 
 ```sh
