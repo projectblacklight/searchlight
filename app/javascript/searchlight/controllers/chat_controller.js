@@ -423,7 +423,7 @@ export default class extends Controller {
   }
 
   renderMarkdown(container, text, sources) {
-    const sourcesByUrl = new Map(sources.map((source) => [source.url, source]))
+    const sourcesByUrl = this.sourcesByUrl(sources)
     const html = marked.parse(text, { breaks: true, gfm: true })
     const sanitizedHtml = DOMPurify.sanitize(html, {
       ALLOWED_TAGS: markdownTags,
@@ -434,7 +434,7 @@ export default class extends Controller {
 
     template.content.querySelectorAll("a").forEach((link) => {
       const href = link.getAttribute("href")
-      const source = sourcesByUrl.get(href)
+      const source = sourcesByUrl.get(this.resolvedUrl(href))
       if (source) {
         link.setAttribute("href", this.citationUrl(source, link.textContent))
         this.openInNewTab(link)
@@ -506,11 +506,24 @@ export default class extends Controller {
 
   // Points markdown citation links at the cited page, as renderMarkdown does for the displayed links.
   linkMarkdownCitations(text, sources) {
-    const sourcesByUrl = new Map(sources.map((source) => [source.url, source]))
+    const sourcesByUrl = this.sourcesByUrl(sources)
     return text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (link, citationText, url) => {
-      const source = sourcesByUrl.get(url)
+      const source = sourcesByUrl.get(this.resolvedUrl(url))
       return source ? `[${citationText}](${this.citationUrl(source, citationText)})` : link
     })
+  }
+
+  // Keys verified sources by absolute URL: the model may cite a source by its path alone.
+  sourcesByUrl(sources) {
+    return new Map(sources.map((source) => [this.resolvedUrl(source.url), source]))
+  }
+
+  resolvedUrl(url) {
+    try {
+      return new URL(url, document.baseURI).href
+    } catch {
+      return null
+    }
   }
 
   citationUrl(source, citationText) {

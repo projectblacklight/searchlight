@@ -139,4 +139,11 @@ RSpec.describe Searchlight::Chat::SourceCollection do
     expect(selection.emitted_sources).to eq([sources.last])
     expect(selection).to be_truncated
   end
+
+  it "treats a link to a source's path as citing it" do
+    sources = 11.times.map { |index| { title: "Source #{index + 1}", url: "http://example.test/catalog/doc#{index + 1}" } }
+    collection.add(results: sources.map { |source| source.merge(matched_chunks: [{ text: 'Evidence.' }]) })
+
+    expect(collection.for_answer('See [this record](/catalog/doc11).').sources.first).to eq(sources.last)
+  end
 end

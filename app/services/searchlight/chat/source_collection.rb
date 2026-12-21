@@ -15,6 +15,9 @@ module Searchlight
       LIMIT_MESSAGE = 'Your query returned more research than can be displayed at once. ' \
                       'Some sources were omitted from the source list; the answer uses the retrieved evidence.'
 
+      # The target of a Markdown link, written bare or in angle brackets
+      MARKDOWN_LINK_TARGET = /\[[^\]\n]+\]\((?:<([^>\n]+)>|([^)\s]+))\)/
+
       def initialize
         @sources = []
         # Documents carried in from a results page. Kept apart from @sources so they can be cited
@@ -34,8 +37,9 @@ module Searchlight
       end
 
       def for_answer(answer)
+        linked_paths = linked_paths(answer)
         cited_sources = (@sources + @seeded).select do |source|
-          answer.include?(source.fetch(:title)) || answer.include?(source.fetch(:url))
+          answer.include?(source.fetch(:title)) || linked_paths.include?(URI(source.fetch(:url)).path)
         end
 
         # The floor draws from retrieved sources only, so a seeded document reaches the browser
@@ -46,6 +50,16 @@ module Searchlight
       end
 
       private
+
+      # The paths the answer's Markdown links point at. The model may link a source by its absolute
+      # URL or by its path alone.
+      def linked_paths(answer)
+        answer.scan(MARKDOWN_LINK_TARGET).flatten.compact.filter_map do |target|
+          URI(target).path
+        rescue URI::InvalidURIError
+          nil
+        end
+      end
 
       def collect(content, into, require_evidence: false)
         return unless content.is_a?(Hash)
