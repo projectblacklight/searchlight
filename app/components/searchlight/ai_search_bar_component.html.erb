@@ -5,7 +5,6 @@
     <% end %>
     <%= form.label :q, "Your question", class: "visually-hidden", for: "ai-question" %>
     <div class="input-group">
-      <%= render Searchlight::AiIconComponent.new(classes: "ai-prompt-icon") %>
       <%= form.search_field :q,
                             id: "ai-question",
                             value: q,
@@ -14,10 +13,7 @@
                             size: nil,
                             placeholder: Searchlight::AiSearchBarComponent::PLACEHOLDER,
                             class: "search-q q form-control rounded-0" %>
-      <%= tag.button class: "btn btn-primary search-btn", type: "submit", id: "ai-question-submit", aria: { label: "Send" } do %>
-        <%= render Searchlight::AiIconComponent.new(classes: "ai-submit-icon") %>
-        <span class="submit-search-text">Send</span>
-      <% end %>
+      <%= render Blacklight::SearchButtonComponent.new(text: "Send", id: "ai-question-submit") %>
     </div>
   <% end %>
 </search>

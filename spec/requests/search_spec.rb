@@ -84,9 +84,7 @@ RSpec.describe 'Searches' do
       expect(ai_form.at_css('button[type="submit"]').text.strip).to eq('Send')
       expect(ai_form.at_css('select')).to be_nil
       expect(ai_form.at_css('input[name="authenticity_token"]')).to be_nil
-      expect(ai_form.css('svg.ai-prompt-icon, svg.ai-submit-icon').map do |icon|
-        [icon['width'], icon['height']]
-      end).to eq([%w[24 24], %w[24 24]])
+      expect(ai_form.at_css('button[type="submit"] .blacklight-icons-search')).to be_present
     end
 
     it 'keeps the skip link visible in either mode and avoids duplicate element ids' do

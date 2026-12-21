@@ -57,31 +57,6 @@
     display: none;
 }
 
-.navbar-search .ai-search-query-form {
-    .ai-prompt-icon {
-        display: none;
-    }
-
-    .ai-submit-icon {
-        display: block;
-    }
-}
-
-@media (min-width: 576px) {
-    .navbar-search .ai-search-query-form {
-        .ai-prompt-icon {
-            display: block;
-            flex: none;
-            align-self: center;
-            margin-left: 0.5rem;
-        }
-
-        .ai-submit-icon {
-            display: none;
-        }
-    }
-}
-
 .ai-summary {
     /* Collapsed summary height. */
     --ai-summary-clamp: 7.5em;
