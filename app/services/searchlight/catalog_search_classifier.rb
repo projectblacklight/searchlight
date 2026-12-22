@@ -8,7 +8,7 @@ module Searchlight
     QUESTION_START = /\A(?:who|what|when|where|why|how|which|is|are|was|were|do|does|did|can|could|would|should)\b/i
     QUOTED_PHRASE = /["“][^"”]+["”]/
     FIELD_QUERY = /\b(?:id|doi|isbn|issn|title|author):\S/i
-    IDENTIFIER = %r{\A10\.\d{4,9}/\S+\z}
+    DOI = %r{\A10\.\d{4,9}/\S+\z}
     SMALL_WORDS = %w[a an and as at by for from in of on or the to with].freeze
 
     def initialize(query)
@@ -18,7 +18,7 @@ module Searchlight
 
     def call
       question = @query.match?(QUESTION_START) || @query.end_with?('?')
-      exact = @query.match?(QUOTED_PHRASE) || @query.match?(FIELD_QUERY) || @query.match?(IDENTIFIER)
+      exact = @query.match?(QUOTED_PHRASE) || @query.match?(FIELD_QUERY) || identifier?
       named = @words.each_cons(2).any? do |first, second|
         [first, second].all? { |word| word.match?(/\A\p{Lu}/) && SMALL_WORDS.exclude?(word.downcase) }
       end
@@ -34,6 +34,10 @@ module Searchlight
     end
 
     private
+
+    def identifier?
+      [DOI, *Searchlight.config.identifier_patterns].any? { |pattern| @query.match?(pattern) }
+    end
 
     def title_like?
       return false unless (2..7).cover?(@words.length)

@@ -2,7 +2,7 @@
 
 Searchlight is a Rails engine that adds AI-assisted discovery to a [Blacklight](https://github.com/projectblacklight/blacklight) application:
 
-- **Hybrid search.** Keyword and vector results from the same Solr index, merged with reciprocal rank fusion. Each query is classified as a keyword, vector or hybrid search.
+- **Hybrid search.** Keyword and vector results from the same Solr index, merged with reciprocal rank fusion. Each query is classified as a keyword, vector or hybrid search. See [docs/searching.md](docs/searching.md).
 - **Matching excerpts.** Passages from each result's full text that match the query, with page numbers.
 - **AI summary.** A short overview of the current page of results.
 - **Chat.** A research assistant that searches the collection with tool calls and cites what it finds.
@@ -53,6 +53,7 @@ Settings live in `config.searchlight` (see `config/initializers/searchlight.rb` 
 | `collection_name` | | `the digital collections` |
 | `catalog_controller` | | `CatalogController` |
 | `chunk_policy` | | `Searchlight::ChunkPolicy` |
+| [`identifier_patterns`](docs/searching.md#identifiers) | | none |
 | `chat.*` | | the system prompt and the tool-call, token and history limits |
 
 The embedding model and dimensions must match the ones the harvester indexed with. The Solr schema's `vector` field is 768-dimensional.
@@ -88,7 +89,7 @@ end
 
 ## The index
 
-Searchlight expects the documents the harvester writes. Every Solr document has `doc_type_ssi` set to `parent` (one catalog record) or `chunk` (one passage of a file's text, nested under its parent). The query parsers, excerpts, chat and MCP tools read these fields:
+Searchlight expects the documents the harvester writes. Every Solr document has `doc_type_ssi` set to `parent` (one catalog record) or `child` (one chunk: a passage of a file's text, nested under its parent). The query parsers, excerpts, chat and MCP tools read these fields:
 
 | Field | On | Meaning |
 | --- | --- | --- |

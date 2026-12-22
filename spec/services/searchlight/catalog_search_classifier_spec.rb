@@ -28,5 +28,15 @@ RSpec.describe Searchlight::CatalogSearchClassifier do
       expect(classify('football youth foundation')).to eq('hybrid')
       expect(classify('John Lynch youth foundation')).to eq('hybrid')
     end
+
+    it 'uses keyword search for the identifier formats the application configures' do
+      expect(classify('yb127fz2138')).to eq('hybrid')
+
+      allow(Searchlight.config).to receive(:identifier_patterns).and_return([/\A[a-z]{2}\d{3}[a-z]{2}\d{4}\z/i])
+
+      expect(classify('yb127fz2138')).to eq('keyword')
+      expect(classify('10.1000/xyz123')).to eq('keyword')
+      expect(classify('football youth foundation')).to eq('hybrid')
+    end
   end
 end
