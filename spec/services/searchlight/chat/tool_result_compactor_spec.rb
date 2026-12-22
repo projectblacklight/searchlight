@@ -128,6 +128,25 @@ RSpec.describe Searchlight::Chat::ToolResultCompactor do
     expect(text).to include('Passage evidence:', 'Catalog evidence:')
   end
 
+  it 'sends the configured chat fields of a catalog result, bounding long ones' do
+    config = CatalogController.blacklight_config.deep_copy
+    config.add_chat_field 'abstracts', label: 'Abstract'
+    config.chat_fields.delete('child_count')
+    allow(CatalogController).to receive(:blacklight_config).and_return(config)
+
+    text = compactor.call(
+      text: 'Catalog results',
+      structured_content: {
+        results: [{ id: 'frogs', title: 'Frogs', authors: ['Jones, Mary', 'Lee, Sam'], child_count: 2, abstracts: ['x' * 3_000],
+                    url: '/catalog/frogs', citation: { label: 'Frogs', url: '/catalog/frogs' } }]
+      }
+    )
+
+    expect(text).to include('Authors: Jones, Mary, Lee, Sam', 'Abstract: xxx')
+    expect(text).not_to include('Child count')
+    expect(text.length).to be < 700
+  end
+
   it 'keeps the best new chunk of a catalog result without hiding the rest' do
     result = lambda do |chunk_indexes|
       {

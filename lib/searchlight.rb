@@ -9,6 +9,7 @@ require 'stimulus-rails'
 require 'turbo-rails'
 require 'searchlight/version'
 require 'searchlight/engine'
+require 'searchlight/chat_fields'
 require 'searchlight/routes'
 
 # Semantic search, AI chat, and an MCP server for Blacklight applications.

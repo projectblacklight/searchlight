@@ -9,7 +9,6 @@ module Searchlight
       DEFAULT_LIMIT = 20
       MAX_LIMIT = 50
       PASSAGE_FIELDS = (%w[id chunk_text_tesi filename_ss chunk_index_i score] + ChunkPages::FIELDS).freeze
-      PARENT_FIELDS = %w[id title_display_tesi title_tesi title_tsim collection_title_ss].freeze
 
       def build_input_schema
         {
@@ -90,7 +89,8 @@ module Searchlight
         )
         passage_documents = response.documents
         parent_ids = passage_documents.filter_map { |document| parent_id(document) }.uniq
-        parents = fetch_parents(parent_ids)
+        view_context = controller.view_context
+        parents = fetch_parents(parent_ids).transform_values { |parent| RecordMetadata.new(parent, view_context) }
         passages = passage_documents.map.with_index(1) do |document, rank|
           format_passage(document, rank, parents, controller)
         end
@@ -153,7 +153,6 @@ module Searchlight
           params: {
             q: "id:(#{parent_ids.map { |id| RSolr.solr_escape(id) }.join(' OR ')})",
             fq: 'doc_type_ssi:parent',
-            fl: PARENT_FIELDS.join(','),
             rows: parent_ids.length,
             facet: false
           }
@@ -169,7 +168,7 @@ module Searchlight
       def format_passage(document, rank, parents, controller)
         document_id = parent_id(document)
         parent = parents[document_id]
-        title = field_value(parent, %w[title_display_tesi title_tesi title_tsim])
+        title = parent&.title
         pages = ChunkPages.pages(document).presence
         {
           rank: rank,
@@ -181,22 +180,11 @@ module Searchlight
           pages: pages,
           document_id: document_id,
           document_title: title,
-          collection: field_value(parent, ['collection_title_ss']),
+          collection: parent&.fields&.dig(:collection),
           url: controller.solr_document_url(document_id),
           citation: Citation.for(controller:, document_id:, title: title || document_id,
                                  filename: document['filename_ss'], pages:)
         }.compact
-      end
-
-      def field_value(document, field_names)
-        return unless document
-
-        field_names.each do |field_name|
-          value = document[field_name]
-          return value.first if value.is_a?(Array) && value.any?
-          return value if value.present?
-        end
-        nil
       end
 
       def normalized_limit(limit)

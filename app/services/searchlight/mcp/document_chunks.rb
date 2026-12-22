@@ -77,7 +77,7 @@ module Searchlight
         offset = decode_cursor(cursor, document_id)
         repository = Searchlight.catalog_controller.blacklight_config.repository
         response = repository.search(params: solr_query(document_id, limit, offset, controller))
-        title = title(repository, document_id)
+        title = title(repository, document_id, controller)
         chunks = response.documents.map do |document|
           format_chunk(document, Citation.for(controller:, document_id:, title:, filename: document['filename_ss'],
                                               pages: ChunkPages.pages(document)))
@@ -132,12 +132,11 @@ module Searchlight
       end
 
       # The document's title, for its chunks' citations; its id when the document has no title.
-      def title(repository, document_id)
+      def title(repository, document_id, controller)
         parent = repository.search(
-          params: { q: "id:#{RSolr.solr_escape(document_id)}", fq: 'doc_type_ssi:parent', fl: 'title_display_tesi',
-                    rows: 1, facet: false }
+          params: { q: "id:#{RSolr.solr_escape(document_id)}", fq: 'doc_type_ssi:parent', rows: 1, facet: false }
         ).documents.first
-        Array(parent&.fetch('title_display_tesi', nil)).first || document_id
+        parent ? RecordMetadata.new(parent, controller.view_context).title : document_id
       end
 
       def normalized_limit(limit)
