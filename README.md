@@ -53,9 +53,19 @@ Settings live in `config.searchlight` (see `config/initializers/searchlight.rb` 
 | `collection_name` | | `the digital collections` |
 | `catalog_controller` | | `CatalogController` |
 | `chunk_policy` | | `Searchlight::ChunkPolicy` |
+| `identifier_patterns` | | none |
 | `chat.*` | | the system prompt and the tool-call, token and history limits |
 
 The embedding model and dimensions must match the ones the harvester indexed with. The Solr schema's `vector` field is 768-dimensional.
+
+### Identifiers
+
+A search for a DOI uses keyword search, so it finds that record rather than everything similar to it. To do the same for your own identifiers, add patterns that match the whole query:
+
+```ruby
+# config/initializers/searchlight.rb
+Rails.application.config.searchlight.identifier_patterns = [/\A[a-z]{2}\d{3}[a-z]{2}\d{4}\z/i]
+```
 
 ### Restricted passages
 

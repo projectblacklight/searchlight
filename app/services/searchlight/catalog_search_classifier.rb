@@ -18,7 +18,7 @@ module Searchlight
 
     def call
       question = @query.match?(QUESTION_START) || @query.end_with?('?')
-      exact = @query.match?(QUOTED_PHRASE) || @query.match?(FIELD_QUERY) || @query.match?(IDENTIFIER)
+      exact = @query.match?(QUOTED_PHRASE) || @query.match?(FIELD_QUERY) || identifier?
       named = @words.each_cons(2).any? do |first, second|
         [first, second].all? { |word| word.match?(/\A\p{Lu}/) && SMALL_WORDS.exclude?(word.downcase) }
       end
@@ -34,6 +34,10 @@ module Searchlight
     end
 
     private
+
+    def identifier?
+      [IDENTIFIER, *Searchlight.config.identifier_patterns].any? { |pattern| @query.match?(pattern) }
+    end
 
     def title_like?
       return false unless (2..7).cover?(@words.length)

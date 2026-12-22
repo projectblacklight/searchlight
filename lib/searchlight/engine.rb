@@ -15,6 +15,10 @@ module Searchlight
     config.searchlight.catalog_controller = 'CatalogController'
     config.searchlight.chunk_policy = 'Searchlight::ChunkPolicy'
 
+    # Regexps for the application's own identifiers. Like a DOI, a query matching one is looked up
+    # with keyword search. Anchor them (\A and \z) so they match only when the identifier is the whole query.
+    config.searchlight.identifier_patterns = []
+
     # How the corpus is named to users, to the chat model, and to MCP clients.
     config.searchlight.collection_name = 'the digital collections'
 

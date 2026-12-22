@@ -15,6 +15,10 @@ Rails.application.configure do
   # Who may read restricted chunks; see Searchlight::ChunkPolicy.
   # config.searchlight.chunk_policy = 'ChunkPolicy'
 
+  # Formats of your own identifiers, so that searching for one finds only that record. DOIs are
+  # already recognized.
+  # config.searchlight.identifier_patterns = [/\A[a-z]{2}\d{3}[a-z]{2}\d{4}\z/i]
+
   # Chat limits; see Searchlight::Engine for all of them.
   # config.searchlight.chat.max_tool_rounds = 6
 end
