@@ -1,22 +1,5 @@
 <%= tag.div id: "search-bar", tabindex: -1, class: "navbar navbar-search bg-body-tertiary border-bottom", role: "navigation", aria: { label: t("blacklight.search.header") } do %>
   <div class="<%= container_classes %>">
-    <div class="search-modes">
-      <fieldset class="toggle-radio search-mode-toggle">
-        <legend class="visually-hidden"><%= t("searchlight.search_navbar.legend") %></legend>
-        <div class="btn-group">
-          <%= radio_button_tag :search_mode, "search", !ai_mode?, id: "search-mode-search", class: "btn-check search-mode-input-search", autocomplete: "off" %>
-          <%= label_tag "search-mode-search", t("searchlight.search_navbar.search"), class: "btn btn-primary" %>
-          <%= radio_button_tag :search_mode, "ai", ai_mode?, id: "search-mode-ai", class: "btn-check search-mode-input-ai", autocomplete: "off" %>
-          <%= label_tag "search-mode-ai", t("searchlight.search_navbar.ask_ai"), class: "btn btn-primary" %>
-        </div>
-      </fieldset>
-
-      <div class="search-mode-panel" data-search-mode-panel="search">
-        <%= search_bar %>
-      </div>
-      <div class="search-mode-panel" data-search-mode-panel="ai">
-        <%= ai_search_bar %>
-      </div>
-    </div>
+    <%= render Searchlight::SearchModesComponent.new(blacklight_config:) %>
   </div>
 <% end %>

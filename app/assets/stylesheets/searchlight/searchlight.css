@@ -27,27 +27,27 @@
 
 .navbar-search .search-query-form {
     max-width: 40rem;
-
-    .search-q {
-      --search-q-border: none;
-    }
 }
 
-.navbar-search .search-modes {
+.search-modes {
     display: flex;
     flex: 1 1 auto;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem 1rem;
     min-width: 0;
+
+    .search-q {
+      --search-q-border: none;
+    }
 }
 
-.navbar-search .search-mode-toggle {
+.search-modes .search-mode-toggle {
     flex: 0 0 auto;
     min-width: 0;
 }
 
-.navbar-search .search-mode-panel {
+.search-modes .search-mode-panel {
     flex: 1 1 20rem;
     min-width: 0;
 }
