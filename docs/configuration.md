@@ -71,6 +71,41 @@ def searchlight_login_url(return_to:)
 end
 ```
 
+## Fields in the chat and MCP tools
+
+The chat's catalog search and the MCP tools return a title and these fields for each record:
+
+| Key | Solr fields |
+| --- | --- |
+| `authors` | `author_person_ssim`, `author_other_ssim` |
+| `format` | `format_hsim` |
+| `created` | `creation_date_dtsi` |
+| `collection` | `collection_title_ss` |
+| `child_count` | `child_count_i` |
+
+Change them in the `configure_blacklight` block of your `CatalogController`:
+
+```ruby
+# Add fields
+config.add_chat_field 'topics', field: 'topic_ssim', label: 'Topics'
+config.add_chat_field 'abstracts', accessor: :abstracts, label: 'Abstract'
+
+# Remove a field
+config.chat_fields.delete('child_count')
+
+# Read a field from somewhere else in your index
+config.chat_fields.delete('authors')
+config.add_chat_field 'authors', field: 'creator_ssim', label: 'Authors'
+```
+
+Chat fields take the same `accessor`, `values`, `if` and `unless` options as index fields. `helper_method` isn't applied.
+
+The title comes from `config.index.title_field`. As on the results page, a record without one is titled with its id.
+
+A field's key is also its key in the MCP tools' structured output, so changing a key can affect external clients. Keep the keys in the table when you change where their values come from: passage results include `collection`, and a chat started from search results describes each one by its `authors`, `collection` and `created` year. Fields you add are lists of strings.
+
+The chat model gets at most 500 characters of each field.
+
 ## Fields in the AI summary
 
 The AI summary is written from each result's title and the index fields displayed with it. Set `summarize` on an index field to change that:

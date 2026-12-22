@@ -9,6 +9,8 @@ module Searchlight
       # The indexer cuts chunks at about 1,500 characters, so this only guards against outliers. A lower
       # cap drops the end of nearly every chunk, which is where a list running into the next chunk is.
       MAX_EXCERPT_CHARACTERS = 2_000
+      # Keeps long metadata, such as abstracts, from crowding out the matching passages.
+      MAX_FIELD_CHARACTERS = 500
       # Neighbouring chunks repeat some text; shorter matches are treated as coincidence.
       MIN_OVERLAP_CHARACTERS = 20
       MAX_ITEMS_PER_TYPE = 20
@@ -84,8 +86,7 @@ module Searchlight
           next if @seen.include?(document_key) && chunks.empty?
 
           lines = [result[:title] || result[:id] || 'Untitled']
-          lines << "Authors: #{Array(result[:authors]).join(', ')}" if result[:authors].present?
-          lines << "Collection: #{result[:collection]}" if result[:collection].present?
+          lines.concat(Mcp::RecordMetadata.lines(result).map { |line| line.truncate(MAX_FIELD_CHARACTERS, omission: '…') })
           lines << "Matched passages:\n#{chunks.pluck(:line).join("\n")}" if chunks.any?
           lines << "Cite as: #{Mcp::Citation.markdown(result[:citation])}"
           entry = lines.join("\n")

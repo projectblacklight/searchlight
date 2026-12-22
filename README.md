@@ -40,7 +40,7 @@ docker compose up --detach --wait solr
 
 ## Configuration
 
-Set `SEARCHLIGHT_LLM_API_BASE`, `SEARCHLIGHT_LLM_API_KEY` and `SEARCHLIGHT_CHAT_MODEL` to connect Searchlight to your LLM API. See [docs/configuration.md](docs/configuration.md) for all the settings, how to change or translate the interface text, who may see restricted passages, and which fields the AI summary uses.
+Set `SEARCHLIGHT_LLM_API_BASE`, `SEARCHLIGHT_LLM_API_KEY` and `SEARCHLIGHT_CHAT_MODEL` to connect Searchlight to your LLM API. See [docs/configuration.md](docs/configuration.md) for all the settings, how to change or translate the interface text, who may see restricted passages, and which fields the chat and the AI summary use.
 
 ## The index
 
@@ -61,7 +61,7 @@ Searchlight expects the documents the harvester writes. Every Solr document has 
 | `page_ss`, `pages_ism` | chunk | Page label and page numbers |
 | `chunk_index_i` | chunk | Position of the passage in its file |
 
-Beyond these, the parent fields are up to you: configure them in `CatalogController` as usual. You can also [choose which ones the AI summary uses](docs/configuration.md#fields-in-the-ai-summary).
+Beyond these, the parent fields are up to you: configure them in `CatalogController` as usual. You can also choose which ones [the chat and MCP tools](docs/configuration.md#fields-in-the-chat-and-mcp-tools) and [the AI summary](docs/configuration.md#fields-in-the-ai-summary) use.
 
 ## Stanford source
 

@@ -500,6 +500,29 @@ RSpec.describe 'MCP endpoint' do
         )
       end
 
+      it 'returns the chat fields the application configures' do
+        config = CatalogController.blacklight_config.deep_copy
+        config.add_chat_field 'types', field: 'doc_type_ssi', label: 'Record type'
+        config.chat_fields.delete('child_count')
+        allow(CatalogController).to receive(:blacklight_config).and_return(config)
+
+        post_mcp(
+          jsonrpc: '2.0',
+          id: '6',
+          method: 'tools/call',
+          params: {
+            name: 'catalog_search_tool',
+            arguments: { query: 'frogs', search_type: 'keyword' }
+          }
+        )
+
+        result = response.parsed_body.fetch('result')
+        expect(result['isError']).not_to be true
+        expect(result.dig('structuredContent', 'results', 0)).to include('types' => ['parent'])
+        expect(result.dig('structuredContent', 'results', 0)).not_to include('child_count')
+        expect(result.dig('content', 0, 'text')).to include('Record type: parent')
+      end
+
       it 'returns the vector-matched chunks for each result' do
         embedding = instance_double(Searchlight::Embedding, embedding: [[0.1, 0.2]])
         allow(Searchlight::Embedding).to receive(:new).and_return(embedding)

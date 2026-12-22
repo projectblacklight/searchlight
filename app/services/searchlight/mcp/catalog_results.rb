@@ -7,8 +7,9 @@ module Searchlight
       extend self
 
       def format(response:, query:, search_type:, filters:, config:, controller:, matched_chunks: {})
+        view_context = controller.view_context
         results = Array(response.documents).map do |document|
-          format_document(document, controller, matched_chunks)
+          format_document(document, RecordMetadata.new(document, view_context), controller, matched_chunks)
         end
         facets = extract_facets(response, config)
 
@@ -27,17 +28,13 @@ module Searchlight
 
       private
 
-      def format_document(document, controller, matched_chunks)
+      def format_document(document, metadata, controller, matched_chunks)
         id = document.id || document['id']
-        title = field_value(document, %w[title_display_tesi title_tesi title_tsim]) || 'Untitled'
+        title = metadata.title
         {
           id: id,
           title: title,
-          authors: array_value(document, %w[author_person_ssim author_other_ssim]),
-          format: field_value(document, ['format_hsim']),
-          created: field_value(document, ['creation_date_dtsi']),
-          collection: field_value(document, ['collection_title_ss']),
-          child_count: document['child_count_i'],
+          **metadata.fields,
           matched_chunks: cited_chunks(matched_chunks[id], controller:, document_id: id, title:).presence,
           url: controller.solr_document_url(id),
           citation: Citation.for(controller:, document_id: id, title:)
@@ -48,19 +45,6 @@ module Searchlight
         Array(chunks).map do |chunk|
           chunk.merge(citation: Citation.for(**citation_options, filename: chunk[:filename], pages: chunk[:pages]))
         end
-      end
-
-      def field_value(document, field_names)
-        field_names.each do |field_name|
-          value = document[field_name]
-          return value.first if value.is_a?(Array) && value.any?
-          return value if value.present?
-        end
-        nil
-      end
-
-      def array_value(document, field_names)
-        field_names.flat_map { |field_name| Array(document[field_name]) }.compact_blank.presence
       end
 
       def extract_facets(response, config)
@@ -128,11 +112,7 @@ module Searchlight
       def formatted_results(results)
         results.map.with_index(1) do |result, index|
           lines = ["#{index}. #{result[:title]}"]
-          lines << "   Authors: #{result[:authors].join(', ')}" if result[:authors]&.any?
-          lines << "   Format: #{result[:format]}" if result[:format]
-          lines << "   Created: #{result[:created]}" if result[:created]
-          lines << "   Collection: #{result[:collection]}" if result[:collection]
-          lines << "   Child count: #{result[:child_count]}" if result[:child_count]
+          lines.concat(RecordMetadata.lines(result).map { |line| "   #{line}" })
           lines.concat(formatted_chunks(result[:matched_chunks])) if result[:matched_chunks]
           lines << "   Cite as: #{Citation.markdown(result[:citation])}"
           lines.join("\n")

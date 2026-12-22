@@ -113,11 +113,7 @@ module Searchlight
           properties: {
             id: { type: 'string' },
             title: { type: 'string' },
-            authors: { type: 'array', items: { type: 'string' } },
-            format: { type: 'string' },
-            created: { type: 'string' },
-            collection: { type: 'string' },
-            child_count: { type: 'integer', minimum: 0 },
+            **RecordMetadata.schema,
             matched_chunks: { type: 'array', items: matched_chunk_schema },
             url: { type: 'string' },
             citation: Citation::SCHEMA
