@@ -32,6 +32,7 @@ module Searchlight
                                                     component: Searchlight::MatchingExcerptsComponent,
                                                     expandable_lines: 6,
                                                     include_in_request: false,
+                                                    summarize: false,
                                                     values: lambda { |_config, document, view_context|
                                                       # Other controllers sharing this config (bookmarks) show no excerpts.
                                                       view_context.try(:matching_excerpts_for, document)

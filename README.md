@@ -40,52 +40,7 @@ docker compose up --detach --wait solr
 
 ## Configuration
 
-Settings live in `config.searchlight` (see `config/initializers/searchlight.rb` and `lib/searchlight/engine.rb`):
-
-| Setting | Environment variable | Default |
-| --- | --- | --- |
-| `llm.api_base` | `SEARCHLIGHT_LLM_API_BASE` | none (required) |
-| `llm.api_key` | `SEARCHLIGHT_LLM_API_KEY` | none (required) |
-| `llm.chat_model` | `SEARCHLIGHT_CHAT_MODEL` | none (required for summaries and chat) |
-| `llm.embedding_model` | `SEARCHLIGHT_EMBEDDING_MODEL` | `gemini-embedding-2` |
-| `llm.embedding_dimensions` | `SEARCHLIGHT_EMBEDDING_DIMENSIONS` | `768` |
-| `mcp_allowed_hosts` | `MCP_ALLOWED_HOSTS` | none |
-| `collection_name` | | `the digital collections` |
-| `catalog_controller` | | `CatalogController` |
-| `chunk_policy` | | `Searchlight::ChunkPolicy` |
-| [`identifier_patterns`](docs/searching.md#identifiers) | | none |
-| `chat.*` | | the system prompt and the tool-call, token and history limits |
-
-The embedding model and dimensions must match the ones the harvester indexed with. The Solr schema's `vector` field is 768-dimensional.
-
-### Restricted passages
-
-Chunks indexed with `public_bsi: false` are only shown to users who are allowed to see them. A policy class makes that decision, in the style of [Action Policy](https://actionpolicy.evilmartians.io). The default, `Searchlight::ChunkPolicy`, keeps restricted chunks from everyone. To change that, subclass it and configure your class:
-
-```ruby
-# app/policies/chunk_policy.rb
-class ChunkPolicy < Searchlight::ChunkPolicy
-  # Whether the user may see restricted chunks in excerpts, chat and MCP results.
-  def view_restricted?
-    user.present?
-  end
-end
-```
-
-```ruby
-# config/initializers/searchlight.rb
-Rails.application.config.searchlight.chunk_policy = 'ChunkPolicy'
-```
-
-The policy is built with `user: current_user`. If your application already uses Action Policy, an `ActionPolicy::Base` subclass with a `view_restricted?` rule works as well. To build the policy from something other than `current_user`, override `searchlight_authorization_context` in `ApplicationController`. It returns the keyword arguments for the policy's constructor.
-
-To offer a login link to users who could see more after logging in, override `searchlight_login_url` in `ApplicationController`:
-
-```ruby
-def searchlight_login_url(return_to:)
-  new_user_session_path(return_to:)
-end
-```
+Set `SEARCHLIGHT_LLM_API_BASE`, `SEARCHLIGHT_LLM_API_KEY` and `SEARCHLIGHT_CHAT_MODEL` to connect Searchlight to your LLM API. See [docs/configuration.md](docs/configuration.md) for all the settings, who may see restricted passages, and which fields the AI summary uses.
 
 ## The index
 
@@ -106,7 +61,7 @@ Searchlight expects the documents the harvester writes. Every Solr document has 
 | `page_ss`, `pages_ism` | chunk | Page label and page numbers |
 | `chunk_index_i` | chunk | Position of the passage in its file |
 
-Beyond these, the parent fields are up to you: configure them in `CatalogController` as usual. The AI summary and the chat both use the index fields you configure there.
+Beyond these, the parent fields are up to you: configure them in `CatalogController` as usual. You can also [choose which ones the AI summary uses](docs/configuration.md#fields-in-the-ai-summary).
 
 ## Stanford source
 
