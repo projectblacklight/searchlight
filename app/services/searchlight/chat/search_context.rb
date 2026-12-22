@@ -228,11 +228,11 @@ module Searchlight
       end
 
       def suggested_question
-        return 'What is in these results?' if query.blank?
+        return I18n.t('searchlight.chat.suggested_question.no_query') if query.blank?
         # Vector search can still help here, so point at the topic rather than absent results.
-        return "What can you find about #{quoted_query}?" if zero_results?
+        return I18n.t('searchlight.chat.suggested_question.zero_results', query: quoted_query) if zero_results?
 
-        "What can these results tell me about #{quoted_query}?"
+        I18n.t('searchlight.chat.suggested_question.query', query: quoted_query)
       end
 
       # Quoted-phrase searches are common here, so wrapping blindly would render ""like this"".

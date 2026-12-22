@@ -23,14 +23,6 @@ module Searchlight
     PENDING = :pending
     RESTRICTED = :restricted
 
-    # Why each excerpt matched, from MatchingExcerpts#match_type. Without it, the marks on a passage
-    # found by its meaning would suggest it was found by the few words it shares with the query.
-    MATCH_LABELS = {
-      keyword: 'Keyword match',
-      semantic: 'Similar in meaning',
-      both: 'Keyword match, similar in meaning'
-    }.freeze
-
     # The id of the placeholder <dd> that the asynchronously loaded excerpts replace.
     def self.slot_id(document)
       "matching-excerpts-slot-#{document.id.to_s.parameterize}"
@@ -78,9 +70,11 @@ module Searchlight
       safe_join(parts, ' · ') if parts.any?
     end
 
+    # Why the excerpt matched, from MatchingExcerpts#match_type. Without it, the marks on a passage
+    # found by its meaning would suggest it was found by the few words it shares with the query.
     def match_label(excerpt)
-      label = MATCH_LABELS[excerpt[:match]]
-      tag.span(label, class: 'matching-excerpt-match') if label
+      match = excerpt[:match]
+      tag.span(t("searchlight.matching_excerpts.match.#{match}"), class: 'matching-excerpt-match') if match
     end
 
     # "report.pdf · page 12", omitting whatever the index could not supply. The chunk index is an
@@ -88,7 +82,7 @@ module Searchlight
     def provenance(excerpt)
       location = [
         excerpt[:filename],
-        ("page #{excerpt[:page]}" if excerpt[:page].present?)
+        (t('searchlight.matching_excerpts.page', page: excerpt[:page]) if excerpt[:page].present?)
       ].compact_blank.join(' · ')
       location.present? ? link_to(location, record_path(excerpt)) : location
     end
@@ -108,7 +102,8 @@ module Searchlight
 
     # Visually hidden suffix distinguishing this toggle from the ~19 others on the page.
     def toggle_description
-      " matching text for #{helpers.document_presenter(@field.document).heading.presence || 'this result'}"
+      title = helpers.document_presenter(@field.document).heading.presence || t('searchlight.matching_excerpts.this_result')
+      " #{t('searchlight.matching_excerpts.toggle_description', title:)}"
     end
   end
 end

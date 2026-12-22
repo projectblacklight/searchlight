@@ -22,6 +22,26 @@ Settings live in `config.searchlight` (see `config/initializers/searchlight.rb` 
 
 The embedding model and dimensions must match the ones the harvester indexed with. The Solr schema's `vector` field is 768-dimensional.
 
+## Interface text
+
+The interface text is in [`config/locales/searchlight.en.yml`](../config/locales/searchlight.en.yml), under the `searchlight` scope. To change any of it, set just those keys in one of your application's locale files:
+
+```yaml
+# config/locales/en.yml
+en:
+  searchlight:
+    chat:
+      lead: Chat with the AI assistant about material in the Example University archives.
+      conversation:
+        login_notice: Some sources are available only to Example University users.
+```
+
+Searchlight only comes with English text. To translate it, copy the file to your application, for example as `config/locales/searchlight.fr.yml`, and translate the values. Keep the `%{…}` placeholders.
+
+The label of the matching text field is a Blacklight field label, so its key is `blacklight.search.fields.index.matching_excerpts`.
+
+The assistant's instructions aren't interface text. Change them with the `chat.system_prompt` setting.
+
 ## Restricted passages
 
 Chunks indexed with `public_bsi: false` are only shown to users who are allowed to see them. A policy class makes that decision, in the style of [Action Policy](https://actionpolicy.evilmartians.io). The default, `Searchlight::ChunkPolicy`, keeps restricted chunks from everyone. To change that, subclass it and configure your class:

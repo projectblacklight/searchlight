@@ -8,10 +8,10 @@ module Searchlight
       context = SearchSummary.verifier.verify(params.require(:token))
       render json: { summary: SearchSummary.new(context).call }
     rescue ActiveSupport::MessageVerifier::InvalidSignature, ActionController::ParameterMissing
-      render json: { error: 'This search summary has expired. Reload the page to try again.' }, status: :unprocessable_content
+      render json: { error: t('searchlight.ai_summary.expired') }, status: :unprocessable_content
     rescue StandardError => e
       Rails.logger.error("Search summary failed: #{e.class}: #{e.message}")
-      render json: { error: 'The AI summary is currently unavailable. Please try again later.' }, status: :service_unavailable
+      render json: { error: t('searchlight.ai_summary.unavailable') }, status: :service_unavailable
     end
   end
 end

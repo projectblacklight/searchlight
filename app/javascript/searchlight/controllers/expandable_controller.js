@@ -3,6 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 // Clamps long content, revealing a toggle only when the content actually overflows the clamp.
 export default class extends Controller {
   static targets = ["content", "toggle", "label"]
+  static values = { showMore: String, showLess: String }
 
   connect() {
     this.observer = new ResizeObserver(() => this.updateToggle())
@@ -25,7 +26,7 @@ export default class extends Controller {
   toggle() {
     const expanded = this.toggleTarget.getAttribute("aria-expanded") !== "true"
     this.toggleTarget.setAttribute("aria-expanded", String(expanded))
-    this.labelTarget.textContent = expanded ? "Show less" : "Show more"
+    this.labelTarget.textContent = expanded ? this.showLessValue : this.showMoreValue
     this.contentTarget.classList.toggle("is-expanded", expanded)
     this.updateToggle()
   }

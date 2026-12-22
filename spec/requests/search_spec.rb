@@ -79,7 +79,7 @@ RSpec.describe 'Searches' do
       ai_form = page.at_css('.ai-search-query-form')
       expect(ai_form['action']).to eq('/chat')
       expect(ai_form['method']).to eq('get')
-      expect(ai_form.at_css('input[name="q"]')['placeholder']).to eq(Searchlight::AiSearchBarComponent::PLACEHOLDER)
+      expect(ai_form.at_css('input[name="q"]')['placeholder']).to eq('Ask a question about people, places, themes, or documents')
       expect(ai_form.at_css('input[name="q"]')['maxlength']).to eq(Searchlight::AiSearchBarComponent::MAX_CHARACTERS.to_s)
       expect(ai_form.at_css('button[type="submit"]').text.strip).to eq('Send')
       expect(ai_form.at_css('select')).to be_nil

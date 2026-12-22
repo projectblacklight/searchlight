@@ -263,10 +263,28 @@ RSpec.describe Searchlight::Chat::Conversation do
 
     notice = stream.split("\n\n").find { |event| event.start_with?("event: notice\n") }
     expect(JSON.parse(notice.split('data: ', 2).last)).to eq(
-      'message' => described_class::LOGIN_MESSAGE,
+      'message' => 'Some sources are restricted, so this answer may be missing evidence.',
       'link' => { 'url' => '/login?return_to=%2Fchat', 'text' => 'Log in to include them.' }
     )
     expect(stream).to end_with("event: done\ndata: {}\n\n")
+  end
+
+  it 'streams its messages in the locale of the request, which has ended by then' do
+    I18n.backend.store_translations(:fr, searchlight: { chat: { conversation: { incomplete_response: 'Réponse incomplète.' } } })
+    client.enqueue(finish_reason: 'content_filter')
+
+    events = I18n.with_locale(:fr) do
+      described_class.new(
+        controller: searchlight_controller,
+        messages: [{ role: 'user', content: 'What are frogs?' }],
+        completion_request_factory: client,
+        tool_runner:
+      ).each_event
+    end
+
+    expect(events.to_a.join).to include('Réponse incomplète.')
+  ensure
+    I18n.reload!
   end
 
   it 'does not prompt a logged-in user to log in' do

@@ -49,7 +49,7 @@ module Searchlight
       def execute_tool_call(tool_call)
         @call_count += 1
         name = tool_call.dig('function', 'name')
-        yield 'status', message: 'Searching the collections…'
+        yield 'status', message: I18n.t('searchlight.chat.conversation.searching')
         result = call_tool(name, tool_call.dig('function', 'arguments'))
         @source_collection.add(result[:structured_content]) unless result[:error]
         {

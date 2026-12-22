@@ -8,8 +8,6 @@ module Searchlight
 
       InvalidMessages = MessageHistory::InvalidMessages
 
-      LOGIN_MESSAGE = 'Some sources are restricted, so this answer may be missing evidence.'
-
       def self.normalize_messages(value)
         MessageHistory.normalize(value)
       end
@@ -33,15 +31,22 @@ module Searchlight
         )
       end
 
+      # The events are produced while the response is streamed, after the controller action (and any
+      # locale it set for the request) has finished, so the locale is captured here.
       def each_event
+        locale = I18n.locale
         Enumerator.new do |stream|
-          run { |event, data| stream << encode_event(event, data) }
-        rescue StandardError => e
-          report_failure(stream, e)
+          I18n.with_locale(locale) { write_events(stream) }
         end
       end
 
       private
+
+      def write_events(stream)
+        run { |event, data| stream << encode_event(event, data) }
+      rescue StandardError => e
+        report_failure(stream, e)
+      end
 
       # The browser is written to from inside this enumerator, so a hangup surfaces as an exception
       # from whatever the loop happened to be doing. There is nobody left to tell in that case, and
@@ -70,12 +75,12 @@ module Searchlight
         if error.is_a?(Net::OpenTimeout) || error.is_a?(Net::ReadTimeout)
           {
             reason: 'timeout',
-            message: 'The chat service timed out before it could finish. Please try again, or ask a narrower question.'
+            message: I18n.t('searchlight.chat.conversation.timeout')
           }
         else
           {
             reason: 'service_error',
-            message: 'The chat service could not complete that request. Please try again.'
+            message: I18n.t('searchlight.chat.conversation.service_error')
           }
         end
       end
@@ -158,22 +163,25 @@ module Searchlight
             truncated: source_selection.truncated
           )
         end
-        yield_event.call('notice', message: SourceCollection::LIMIT_MESSAGE) if source_selection.truncated
-        yield_event.call('notice', message: LOGIN_MESSAGE, link: { url: @login_url, text: 'Log in to include them.' }) if @login_url
+        yield_event.call('notice', message: I18n.t('searchlight.chat.conversation.sources_truncated')) if source_selection.truncated
+        return unless @login_url
+
+        yield_event.call('notice', message: I18n.t('searchlight.chat.conversation.login_notice'),
+                                   link: { url: @login_url, text: I18n.t('searchlight.chat.conversation.login_link') })
       end
 
       def incomplete(completion, streamed_content:, &block)
         Rails.logger.warn("Chat response incomplete: finish_reason=#{completion.finish_reason.inspect}")
         if completion.length_limited? && streamed_content.present?
           finalize_answer(streamed_content, yield_event: block)
-          yield 'notice', message: 'This response reached its length limit and may be incomplete. Please retry or ask a narrower question.'
+          yield 'notice', message: I18n.t('searchlight.chat.conversation.length_limited_notice')
           yield 'done', {}
           return
         end
         message = if completion.length_limited?
-                    'The response reached its length limit before it finished. Please retry or ask a narrower question.'
+                    I18n.t('searchlight.chat.conversation.length_limited')
                   else
-                    'The response could not be completed. Please try again.'
+                    I18n.t('searchlight.chat.conversation.incomplete_response')
                   end
         reason = completion.length_limited? ? 'output_length_limit' : 'incomplete_response'
         yield 'error', reason:, message:
@@ -181,7 +189,7 @@ module Searchlight
 
       def empty_answer
         Rails.logger.warn('Chat response contained no final answer text')
-        yield 'error', reason: 'empty_response', message: 'The chat service could not produce an answer. Please try again.'
+        yield 'error', reason: 'empty_response', message: I18n.t('searchlight.chat.conversation.empty_response')
       end
 
       def encode_event(event, data)

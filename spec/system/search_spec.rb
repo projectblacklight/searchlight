@@ -73,4 +73,26 @@ RSpec.describe 'Searching' do
 
     expect(page).to have_text('I can see the results from your search for')
   end
+
+  it 'counts the results selected for the chat, and the ones left after removing one there' do
+    visit search_catalog_path(q: '"halftime"')
+    first('.ask-ai-select-input').check
+    expect(page).to have_css('.ask-ai-results-selection', text: '1 result selected')
+
+    click_on 'Ask AI about these results'
+    find('.chat-context-details summary', text: '1 result carried into this conversation').click
+    find('.chat-context-result-remove').click
+
+    expect(page).to have_css('.chat-context-details summary', text: 'No results carried into this conversation')
+    expect(page).to have_css('[data-chat-target="contextStatus"]', visible: :all,
+                                                                   text: /\ARemoved .+ from this conversation\. 0 results remaining\.\z/)
+  end
+
+  it 'explains what gets sent to the chat in a popover' do
+    visit search_catalog_path(q: '"halftime"')
+    find('button[aria-label="What gets sent to the AI chat"]').click
+
+    expect(page).to have_css('.popover', text: 'Send to chat')
+    expect(page).to have_css('.popover button[aria-label="Close"]')
+  end
 end

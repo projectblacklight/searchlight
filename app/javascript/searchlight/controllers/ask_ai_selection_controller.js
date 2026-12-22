@@ -1,8 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
+import { pluralize } from "searchlight/translation"
 
 export default class extends Controller {
   static targets = ["link", "status"]
-  static values = { href: String }
+  static values = { href: String, selected: Object }
 
   connect() {
     this.update()
@@ -15,6 +16,6 @@ export default class extends Controller {
     ids.forEach((id) => url.searchParams.append("selected_ids[]", id))
     this.linkTarget.href = url.pathname + url.search
 
-    this.statusTarget.textContent = ids.length === 0 ? "" : `${ids.length} ${ids.length === 1 ? "result" : "results"} selected`
+    this.statusTarget.textContent = ids.length === 0 ? "" : pluralize(this.selectedValue, ids.length)
   }
 }

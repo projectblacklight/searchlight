@@ -12,9 +12,6 @@ module Searchlight
         end
       end
 
-      LIMIT_MESSAGE = 'Your query returned more research than can be displayed at once. ' \
-                      'Some sources were omitted from the source list; the answer uses the retrieved evidence.'
-
       # The target of a Markdown link, written bare or in angle brackets
       MARKDOWN_LINK_TARGET = /\[[^\]\n]+\]\((?:<([^>\n]+)>|([^)\s]+))\)/
 

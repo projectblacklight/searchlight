@@ -1,12 +1,12 @@
 <%# text-body-secondary meets WCAG AA contrast. %>
 <p class="search-details small text-body-secondary mt-3">
-  Search strategy: <%= search_type %>
+  <%= t("searchlight.search_details.search_type", search_type: t("searchlight.search_details.search_types.#{search_type}")) %>
   <% if (lookup = embedding_lookup) %>
-    · Query embedding: <%= number_with_delimiter(lookup[:duration_ms].round) %> ms
-    (<%= lookup[:cached] ? "cached" : "not cached" %>)
+    · <%= t(lookup[:cached] ? "searchlight.search_details.embedding_cached" : "searchlight.search_details.embedding",
+            duration: number_with_delimiter(lookup[:duration_ms].round)) %>
   <% end %>
   <% if (solr = solr_request) %>
-    · Solr: <%= number_with_delimiter(solr[:duration_ms].round) %> ms
-    <% if solr[:qtime_ms] %>(QTime <%= number_with_delimiter(solr[:qtime_ms]) %> ms)<% end %>
+    · <%= t("searchlight.search_details.solr", duration: number_with_delimiter(solr[:duration_ms].round)) %>
+    <% if solr[:qtime_ms] %><%= t("searchlight.search_details.qtime", duration: number_with_delimiter(solr[:qtime_ms])) %><% end %>
   <% end %>
 </p>

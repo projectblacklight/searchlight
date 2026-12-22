@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import DOMPurify from "dompurify"
 import { marked } from "marked"
+import { interpolate, pluralize } from "searchlight/translation"
 
 const markdownTags = [
   "a", "blockquote", "br", "code", "del", "em", "h1", "h2", "h3", "h4", "h5", "h6", "hr",
@@ -12,9 +13,7 @@ export default class extends Controller {
     "messages", "form", "input", "submit", "submitLabel", "error", "context", "contextToken",
     "contextStatus", "contextCount", "contextResult", "contextEmptied"
   ]
-  static values = { autostart: Boolean }
-
-  static streamInterruptedMessage = "The answer stream was interrupted before it finished. The response may have been too large or the connection may have timed out. Please try again, or ask a narrower question."
+  static values = { autostart: Boolean, text: Object }
 
   connect() {
     this.history = []
@@ -49,7 +48,7 @@ export default class extends Controller {
     if (this.hasContextTokenTarget) this.contextTokenTarget.value = ""
     if (this.hasContextTarget) this.contextTarget.remove()
     if (this.hasContextStatusTarget) {
-      this.contextStatusTarget.textContent = "Search context removed. Answers now cover the whole collection."
+      this.contextStatusTarget.textContent = this.textValue.context_removed
     }
     this.inputTarget.focus()
   }
@@ -66,9 +65,8 @@ export default class extends Controller {
 
     const remaining = this.contextResultTargets.length
     this.updateContextCount(remaining)
-    this.announceContext(
-      `Removed ${title || "result"} from this conversation. ${this.resultCountLabel(remaining)} remaining.`
-    )
+    const removed = interpolate(this.textValue.result_removed, { title: title || this.textValue.untitled_result })
+    this.announceContext(`${removed} ${pluralize(this.textValue.results_remaining, remaining)}`)
     nextFocus.focus()
   }
 
@@ -82,15 +80,9 @@ export default class extends Controller {
 
   updateContextCount(remaining) {
     if (this.hasContextCountTarget) {
-      this.contextCountTarget.textContent = remaining === 0
-        ? "No results carried into this conversation"
-        : `${this.resultCountLabel(remaining)} carried into this conversation`
+      this.contextCountTarget.textContent = pluralize(this.textValue.results_carried, remaining)
     }
     if (this.hasContextEmptiedTarget) this.contextEmptiedTarget.classList.toggle("d-none", remaining > 0)
-  }
-
-  resultCountLabel(count) {
-    return `${count} result${count === 1 ? "" : "s"}`
   }
 
   announceContext(message) {
@@ -110,12 +102,12 @@ export default class extends Controller {
     if (!content || this.submitTarget.disabled) return
 
     this.hideError()
-    const userMessage = this.appendMessage("You", content, "user")
+    const userMessage = this.appendMessage(this.textValue.user, content, "user")
     this.history.push({ role: "user", content })
     this.inputTarget.value = ""
     this.setBusy(true)
 
-    const assistant = this.appendMessage("Collections Assistant", "", "assistant")
+    const assistant = this.appendMessage(this.textValue.assistant, "", "assistant")
     const assistantContent = assistant.querySelector(".chat-message-content")
     const placeholder = this.buildPlaceholder()
     const status = placeholder.querySelector(".chat-status")
@@ -136,9 +128,9 @@ export default class extends Controller {
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({}))
-        throw new Error(data.error || "The chat request could not be started.")
+        throw new Error(data.error || this.textValue.request_failed)
       }
-      if (!response.body) throw new Error("Streaming is not supported by this browser.")
+      if (!response.body) throw new Error(this.textValue.streaming_unsupported)
 
       await this.consumeStream(response.body, (type, data) => {
         if (type === "delta") {
@@ -158,7 +150,7 @@ export default class extends Controller {
           this.appendNotice(assistant, data.message, data.link)
         } else if (type === "tool_call") {
           toolCallCount += 1
-          status.textContent = "Synthesizing…"
+          status.textContent = this.textValue.synthesizing
           if (!placeholder.isConnected) assistantContent.append(placeholder)
           this.appendToolCall(assistant, data, toolCallCount)
         } else if (type === "error") {
@@ -166,7 +158,7 @@ export default class extends Controller {
         }
       })
 
-      if (!responseText) throw new Error("The chat service did not return an answer. Please try again.")
+      if (!responseText) throw new Error(this.textValue.no_answer)
       placeholder.remove()
       this.renderMarkdown(assistantContent, responseText, this.verifiedSources)
       this.appendCopyButton(assistant, assistantContent, responseText)
@@ -216,13 +208,13 @@ export default class extends Controller {
       }
     } catch (error) {
       console.error("Chat response stream interrupted:", error)
-      throw new Error(this.constructor.streamInterruptedMessage)
+      throw new Error(this.textValue.interrupted)
     }
     if (buffer) processLine(buffer)
     processLine("")
     if (!completed) {
       console.error("Chat response stream ended before the done event was received")
-      throw new Error(this.constructor.streamInterruptedMessage)
+      throw new Error(this.textValue.interrupted)
     }
   }
 
@@ -259,7 +251,7 @@ export default class extends Controller {
 
     const status = document.createElement("div")
     status.className = "chat-status text-body-secondary mt-2"
-    status.textContent = "Thinking…"
+    status.textContent = this.textValue.thinking
 
     placeholder.append(skeleton, status)
     return placeholder
@@ -300,7 +292,6 @@ export default class extends Controller {
       button.type = "button"
       button.className = "btn btn-sm btn-outline-secondary chat-debug-toggle"
       button.setAttribute("aria-expanded", "false")
-      button.textContent = "Show tool calls (0)"
 
       const panel = document.createElement("div")
       panel.className = "chat-debug-panel mt-2"
@@ -310,7 +301,7 @@ export default class extends Controller {
       button.addEventListener("click", () => {
         panel.hidden = !panel.hidden
         button.setAttribute("aria-expanded", String(!panel.hidden))
-        button.textContent = `${panel.hidden ? "Show" : "Hide"} tool calls (${panel.childElementCount})`
+        button.textContent = this.toolCallsLabel(panel)
       })
 
       debug.append(button, panel)
@@ -321,10 +312,10 @@ export default class extends Controller {
     entry.className = "chat-debug-entry"
     const heading = document.createElement("div")
     heading.className = "chat-debug-heading"
-    heading.textContent = `${count}. ${call.name || "Unknown tool"}`
+    heading.textContent = `${count}. ${call.name || this.textValue.unknown_tool}`
     entry.append(heading)
 
-    for (const [label, value] of [["Arguments", call.arguments], ["Result", call.result]]) {
+    for (const [label, value] of [[this.textValue.arguments, call.arguments], [this.textValue.result, call.result]]) {
       const title = document.createElement("div")
       title.className = "chat-debug-label"
       title.textContent = label
@@ -336,7 +327,12 @@ export default class extends Controller {
     const panel = debug.querySelector(".chat-debug-panel")
     panel.append(entry)
     const button = debug.querySelector(".chat-debug-toggle")
-    button.textContent = `${panel.hidden ? "Show" : "Hide"} tool calls (${count})`
+    button.textContent = this.toolCallsLabel(panel)
+  }
+
+  toolCallsLabel(panel) {
+    const text = panel.hidden ? this.textValue.show_tool_calls : this.textValue.hide_tool_calls
+    return interpolate(text, { count: panel.childElementCount })
   }
 
   formatToolValue(value) {
@@ -355,8 +351,8 @@ export default class extends Controller {
     const button = document.createElement("button")
     button.type = "button"
     button.className = "chat-copy btn btn-sm btn-link"
-    button.setAttribute("aria-label", "Copy response")
-    button.title = "Copy response"
+    button.setAttribute("aria-label", this.textValue.copy)
+    button.title = this.textValue.copy
 
     const icon = document.createElement("i")
     icon.className = "bi bi-clipboard"
@@ -377,10 +373,10 @@ export default class extends Controller {
   async copyResponse(icon, feedback, content, markdown) {
     try {
       await this.writeToClipboard(this.formattedHtml(content), markdown)
-      this.showCopyFeedback(icon, feedback, "bi-check2", "Copied")
+      this.showCopyFeedback(icon, feedback, "bi-check2", this.textValue.copied)
     } catch (error) {
       console.error("Copying the chat response failed:", error)
-      this.showCopyFeedback(icon, feedback, "bi-exclamation-triangle", "Copy failed")
+      this.showCopyFeedback(icon, feedback, "bi-exclamation-triangle", this.textValue.copy_failed)
     }
   }
 
@@ -533,7 +529,7 @@ export default class extends Controller {
   }
 
   setBusy(busy) {
-    const label = busy ? "Searching…" : "Send"
+    const label = busy ? this.textValue.searching : this.textValue.send
     this.submitTarget.disabled = busy
     this.inputTarget.disabled = busy
     this.submitTarget.setAttribute("aria-label", label)

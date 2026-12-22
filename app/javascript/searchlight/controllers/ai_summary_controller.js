@@ -8,7 +8,9 @@ const summaryTags = ["p", "br", "strong", "em", "del", "code", "ul", "ol", "li"]
 
 export default class extends Controller {
   static targets = ["content", "skeleton", "status", "toggle"]
-  static values = { url: String, token: String }
+  static values = {
+    url: String, token: String, loading: String, loaded: String, unavailable: String, showMore: String, showLess: String
+  }
 
   connect() {
     this.observer = new ResizeObserver(() => this.updateToggle())
@@ -29,7 +31,7 @@ export default class extends Controller {
     this.request?.abort()
     const request = new AbortController()
     this.request = request
-    this.statusTarget.textContent = "Loading AI summary…"
+    this.statusTarget.textContent = this.loadingValue
     this.startPlaceholder()
     try {
       const response = await fetch(this.urlValue, {
@@ -43,11 +45,11 @@ export default class extends Controller {
         body: JSON.stringify({ token: this.tokenValue })
       })
       const data = await response.json()
-      if (!response.ok) throw new Error(data.error || "The AI summary is currently unavailable. Please try again later.")
+      if (!response.ok) throw new Error(data.error || this.unavailableValue)
       this.renderSummary(data.summary)
       this.endPlaceholder()
       this.contentTarget.hidden = false
-      this.statusTarget.textContent = "AI summary loaded."
+      this.statusTarget.textContent = this.loadedValue
       this.statusTarget.classList.add("visually-hidden")
       this.updateToggle()
     } catch (error) {
@@ -92,7 +94,7 @@ export default class extends Controller {
   toggle() {
     const expanded = this.toggleTarget.getAttribute("aria-expanded") !== "true"
     this.toggleTarget.setAttribute("aria-expanded", String(expanded))
-    this.toggleTarget.textContent = expanded ? "Show less" : "Show more"
+    this.toggleTarget.textContent = expanded ? this.showLessValue : this.showMoreValue
     this.contentTarget.classList.toggle("is-expanded", expanded)
     this.updateToggle()
   }
