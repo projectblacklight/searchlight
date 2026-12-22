@@ -89,7 +89,7 @@ end
 
 ## The index
 
-Searchlight expects the documents the harvester writes. Every Solr document has `doc_type_ssi` set to `parent` (one catalog record) or `chunk` (one passage of a file's text, nested under its parent). The query parsers, excerpts, chat and MCP tools read these fields:
+Searchlight expects the documents the harvester writes. Every Solr document has `doc_type_ssi` set to `parent` (one catalog record) or `child` (one chunk: a passage of a file's text, nested under its parent). The query parsers, excerpts, chat and MCP tools read these fields:
 
 | Field | On | Meaning |
 | --- | --- | --- |
