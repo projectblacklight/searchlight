@@ -26,7 +26,8 @@ module Searchlight
       { 'Title' => presenter.heading }.merge(fields.to_h { |field| [field.label, field.values] })
     end
 
-    # Fields configured with `summarize: true`, without the conditions that keep them off the page.
+    # Fields configured with `summarize: true`. Blacklight skips fields whose `if`/`unless` hides them,
+    # so override those settings on a copy to include fields that aren't displayed on the page.
     def always_summarized_fields(presenter)
       helpers.blacklight_config.index_fields_for(presenter.display_type)
              .select { |_key, config| config.summarize }
