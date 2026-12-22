@@ -44,7 +44,7 @@ module Searchlight
         'across documents.'
     end
 
-    # Hosts allowed to reach the MCP endpoint (DNS rebinding protection). Empty allows any.
+    # Hosts allowed to reach the MCP endpoint (DNS rebinding protection), besides localhost.
     config.searchlight.mcp_allowed_hosts = ENV.fetch('MCP_ALLOWED_HOSTS', '').split(',').map(&:strip).compact_blank
 
     config.searchlight.chat = ActiveSupport::OrderedOptions.new

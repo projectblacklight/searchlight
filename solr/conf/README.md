@@ -1,8 +1,8 @@
 # Searchlight Solr configuration
 
-This is the Solr 10.1 configset for a Searchlight index. Copy it into your
-application with `bin/rails generate searchlight:solr` or point your Solr
-deployment at this directory.
+This is the Solr 10.1 configset for a Searchlight index.
+`bin/rails generate searchlight:install` copies it to `solr/conf` in your
+application. You can also point your Solr deployment at this directory.
 
 Notable pieces:
 

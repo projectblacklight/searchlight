@@ -28,9 +28,12 @@ Load the models and start LM Studio's server:
 lms get nomic-ai/nomic-embed-text-v1.5
 lms get qwen/qwen3-vl-8b
 lms load text-embedding-nomic-embed-text-v1.5
-lms load qwen/qwen3-vl-8b
+lms load qwen/qwen3-vl-8b --context-length 32768
 lms server start
 ```
+
+The chat needs the larger context: its searches can fill 8,192 tokens, and the model may then leave out
+its citations.
 
 Load both models before harvesting. If LM Studio loads them on demand instead, it may unload one model
 to serve a request for the other, and requests waiting for the unloaded model fail. `retry --failed`
