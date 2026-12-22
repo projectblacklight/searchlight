@@ -17,12 +17,12 @@ module Searchlight
       @results
     end
 
+    def button_text
+      results? ? t('searchlight.ask_ai_about_results.button') : t('searchlight.ask_ai_about_results.button_no_results')
+    end
+
     def hint
-      if results?
-        'Opens the AI chat with your search query, your facet selections, and this page of results, or only the results you select.'
-      else
-        'Opens the AI assistant with your search and your filters.'
-      end
+      results? ? t('searchlight.ask_ai_about_results.hint') : t('searchlight.ask_ai_about_results.hint_no_results')
     end
   end
 end

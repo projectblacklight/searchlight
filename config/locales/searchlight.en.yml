@@ -1,0 +1,139 @@
+---
+en:
+  searchlight:
+    ai_search_bar:
+      label: Ask AI
+    ai_summary:
+      dismiss: Dismiss AI summary
+      expired: This search summary has expired. Reload the page to try again.
+      heading: ABOUT THESE RESULTS
+      loaded: AI summary loaded.
+      loading: Loading AI summary…
+      no_javascript: Enable JavaScript to load the AI summary.
+      subheading:
+        one: AI-generated summary of the %{count} result on this page
+        other: AI-generated summary of the %{count} results on this page
+      unavailable: The AI summary is currently unavailable. Please try again later.
+    ask_ai_about_results:
+      button: Ask AI about these results
+      button_no_results: Ask AI about this search
+      heading: Ask AI about this search
+      hint: Opens the AI chat with your search query, your facet selections, and this page of results, or only the results you select.
+      hint_no_results: Opens the AI assistant with your search and your filters.
+      info: What gets sent to the AI chat
+      info_heading: Send to chat
+      selected:
+        one: "%{count} result selected"
+        other: "%{count} results selected"
+    ask_ai_select:
+      label: Select
+      label_with_title: Select %{title} for Ask AI
+    chat:
+      conversation:
+        empty_response: The chat service could not produce an answer. Please try again.
+        incomplete_response: The response could not be completed. Please try again.
+        length_limited: The response reached its length limit before it finished. Please retry or ask a narrower question.
+        length_limited_notice: This response reached its length limit and may be incomplete. Please retry or ask a narrower question.
+        login_link: Log in to include them.
+        login_notice: Some sources are restricted, so this answer may be missing evidence.
+        searching: Searching the collections…
+        service_error: The chat service could not complete that request. Please try again.
+        sources_truncated: Your query returned more research than can be displayed at once. Some sources were omitted from the source list; the answer uses the retrieved evidence.
+        timeout: The chat service timed out before it could finish. Please try again, or ask a narrower question.
+      disclaimer: This is an experimental system with limited data. AI outputs may be inaccurate. Please verify important details against the cited sources.
+      greeting:
+        default: What would you like to learn from the collections?
+        no_query: I can see the results from your search. What would you like to know about them?
+        query: I can see the results from your search for %{query}. What would you like to know about them?
+        zero_results: That search did not match anything in the catalog, but I can still search the collections. What would you like to know?
+      heading: Ask AI
+      lead: Chat with the AI assistant about material in our digital collections.
+      page_title: Chat with the collections — %{application_name}
+      scope: This experimental system covers only part of our collections. The assistant searches this site’s catalog and document text, and will decline requests outside that scope.
+      search_context:
+        all_records: All records
+        back: Back to these results
+        carried:
+          zero: No results carried into this conversation
+          one: "%{count} result carried into this conversation"
+          other: "%{count} results carried into this conversation"
+        emptied: No results are carried into this conversation. Your search query and filters still are.
+        heading: FROM YOUR SEARCH
+        no_matches: no matches
+        remove: Remove this search context
+        remove_result: Remove from this conversation
+        remove_result_with_title: Remove %{title} from this conversation
+        selected: "%{count} selected"
+        showing: showing %{first}–%{last}
+        total:
+          one: "%{total} result"
+          other: "%{total} results"
+        truncated: Your page showed %{count} results; the first %{carried} were carried into this conversation.
+        truncated_selection: You selected %{count} results; the first %{carried} were carried into this conversation.
+        unavailable_html: The search context from your results page is no longer available, so answers here cover the whole collection. %{link} and try again.
+        unavailable_link: Go back to your results
+      suggested_question:
+        no_query: What is in these results?
+        query: What can these results tell me about %{query}?
+        zero_results: What can you find about %{query}?
+      # Used by the chat's JavaScript
+      transcript:
+        arguments: Arguments
+        assistant: Collections Assistant
+        context_removed: Search context removed. Answers now cover the whole collection.
+        copied: Copied
+        copy: Copy response
+        copy_failed: Copy failed
+        hide_tool_calls: Hide tool calls (%{count})
+        interrupted: The answer stream was interrupted before it finished. The response may have been too large or the connection may have timed out. Please try again, or ask a narrower question.
+        no_answer: The chat service did not return an answer. Please try again.
+        request_failed: The chat request could not be started.
+        result: Result
+        result_removed: Removed %{title} from this conversation.
+        results_remaining:
+          one: "%{count} result remaining."
+          other: "%{count} results remaining."
+        searching: Searching…
+        show_tool_calls: Show tool calls (%{count})
+        streaming_unsupported: Streaming is not supported by this browser.
+        synthesizing: Synthesizing…
+        thinking: Thinking…
+        unknown_tool: Unknown tool
+        untitled_result: result
+        user: You
+    expandable:
+      field: of %{field}
+      show_less: Show less
+      show_more: Show more
+    matching_excerpts:
+      loading: Loading matching text…
+      log_in_html: "%{link} to see the text that matched your search."
+      log_in_link: Log in
+      match:
+        both: Keyword match, similar in meaning
+        keyword: Keyword match
+        semantic: Similar in meaning
+      page: page %{page}
+      restricted: This item has restricted access.
+      this_result: this result
+      toggle_description: matching text for %{title}
+    popover:
+      close: Close
+    question_field:
+      label: Your question
+      placeholder: Ask a question about people, places, themes, or documents
+      submit: Send
+    search_details:
+      embedding: 'Query embedding: %{duration} ms (not cached)'
+      embedding_cached: 'Query embedding: %{duration} ms (cached)'
+      qtime: "(QTime %{duration} ms)"
+      search_type: 'Search strategy: %{search_type}'
+      search_types:
+        hybrid: hybrid
+        keyword: keyword
+        vector: vector
+      solr: 'Solr: %{duration} ms'
+    search_navbar:
+      ask_ai: Ask AI
+      legend: Search mode
+      search: Search

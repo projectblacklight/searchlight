@@ -1,13 +1,18 @@
 <section class="alert alert-info ai-summary" aria-labelledby="ai-summary-heading"
          data-controller="ai-summary"
          data-ai-summary-url-value="<%= helpers.search_summary_path %>"
-         data-ai-summary-token-value="<%= token %>">
+         data-ai-summary-token-value="<%= token %>"
+         data-ai-summary-loading-value="<%= t("searchlight.ai_summary.loading") %>"
+         data-ai-summary-loaded-value="<%= t("searchlight.ai_summary.loaded") %>"
+         data-ai-summary-unavailable-value="<%= t("searchlight.ai_summary.unavailable") %>"
+         data-ai-summary-show-more-value="<%= t("searchlight.expandable.show_more") %>"
+         data-ai-summary-show-less-value="<%= t("searchlight.expandable.show_less") %>">
   <div class="d-flex justify-content-between align-items-center mb-3">
     <div class="ai-summary-title">
-      <h2 id="ai-summary-heading" class="ai-summary-heading"><span aria-hidden="true">✦</span> ABOUT THESE RESULTS</h2>
-      <em>AI-generated summary of the <%= pluralize(documents.size, "result") %> on this page</em>
+      <h2 id="ai-summary-heading" class="ai-summary-heading"><span aria-hidden="true">✦</span> <%= t("searchlight.ai_summary.heading") %></h2>
+      <em><%= t("searchlight.ai_summary.subheading", count: documents.size) %></em>
     </div>
-    <button type="button" class="btn-close" aria-label="Dismiss AI summary" data-action="ai-summary#dismiss"></button>
+    <button type="button" class="btn-close" aria-label="<%= t("searchlight.ai_summary.dismiss") %>" data-action="ai-summary#dismiss"></button>
   </div>
   <%# Server-rendered so it paints before Stimulus connects. %>
   <div class="skeleton placeholder-glow" aria-hidden="true" data-ai-summary-target="skeleton">
@@ -21,8 +26,8 @@
   <%# Caption and toggle share one grid cell; see .ai-summary-footer. %>
   <div class="ai-summary-footer mt-3">
     <button type="button" class="btn ai-summary-toggle invisible" data-ai-summary-target="toggle"
-            data-action="ai-summary#toggle" aria-expanded="false" aria-controls="ai-summary-content">Show more</button>
-    <p role="status" class="ai-summary-status text-body-secondary" data-ai-summary-target="status">Loading AI summary…</p>
+            data-action="ai-summary#toggle" aria-expanded="false" aria-controls="ai-summary-content"><%= t("searchlight.expandable.show_more") %></button>
+    <p role="status" class="ai-summary-status text-body-secondary" data-ai-summary-target="status"><%= t("searchlight.ai_summary.loading") %></p>
   </div>
-  <noscript>Enable JavaScript to load the AI summary.</noscript>
+  <noscript><%= t("searchlight.ai_summary.no_javascript") %></noscript>
 </section>

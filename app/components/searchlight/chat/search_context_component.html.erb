@@ -2,10 +2,10 @@
   <div class="card-body">
     <div class="chat-context-header">
       <h2 id="chat-context-heading" class="chat-context-heading">
-        <i class="bi bi-arrow-right-circle-fill" aria-hidden="true"></i> FROM YOUR SEARCH
+        <i class="bi bi-arrow-right-circle-fill" aria-hidden="true"></i> <%= t("searchlight.chat.search_context.heading") %>
       </h2>
       <button type="button" class="btn btn-sm btn-link chat-context-remove" data-action="chat#removeContext">
-        Remove this search context
+        <%= t("searchlight.chat.search_context.remove") %>
       </button>
     </div>
 
@@ -14,17 +14,16 @@
         <% if @search_context.query.present? %>
           <%= @search_context.query %>
         <% else %>
-          All records
+          <%= t("searchlight.chat.search_context.all_records") %>
         <% end %>
       </strong>
       <% if @search_context.zero_results? %>
-        &middot; no matches
+        &middot; <%= t("searchlight.chat.search_context.no_matches") %>
       <% else %>
-        &middot; <%= number_with_delimiter(@search_context.total) %>
-        <%= "result".pluralize(@search_context.total) %>
-        &middot; showing <%= @search_context.first_item %>&ndash;<%= @search_context.last_item %>
+        &middot; <%= t("searchlight.chat.search_context.total", count: @search_context.total, total: number_with_delimiter(@search_context.total)) %>
+        &middot; <%= t("searchlight.chat.search_context.showing", first: @search_context.first_item, last: @search_context.last_item) %>
         <% if @search_context.selected? %>
-          &middot; <%= @search_context.selected_count %> selected
+          &middot; <%= t("searchlight.chat.search_context.selected", count: @search_context.selected_count) %>
         <% end %>
       <% end %>
     </p>
@@ -43,7 +42,7 @@
     <% if @search_context.documents.any? %>
       <details class="chat-context-details">
         <summary data-chat-target="contextCount">
-          <%= pluralize(@search_context.documents.length, "result") %> carried into this conversation
+          <%= t("searchlight.chat.search_context.carried", count: @search_context.documents.length) %>
         </summary>
         <ul class="chat-context-list">
           <% @search_context.documents.each do |document| %>
@@ -57,8 +56,8 @@
                   <% end %>
                 </div>
                 <%= tag.button type: "button", class: "chat-context-result-remove",
-                               title: "Remove from this conversation",
-                               aria: { label: "Remove #{document[:title]} from this conversation" },
+                               title: t("searchlight.chat.search_context.remove_result"),
+                               aria: { label: t("searchlight.chat.search_context.remove_result_with_title", title: document[:title]) },
                                data: { action: "chat#removeResult",
                                        chat_document_id_param: document[:id],
                                        chat_title_param: document[:title] } do %>
@@ -71,21 +70,20 @@
       </details>
       <%# Unhidden by the controller once the last result is removed. %>
       <p class="chat-context-note d-none" data-chat-target="contextEmptied">
-        No results are carried into this conversation. Your search query and filters still are.
+        <%= t("searchlight.chat.search_context.emptied") %>
       </p>
       <% if @search_context.truncated? %>
         <p class="chat-context-note">
           <% if @search_context.selected? %>
-            You selected <%= @search_context.selected_count %> results; the first
+            <%= t("searchlight.chat.search_context.truncated_selection", count: @search_context.selected_count, carried: @search_context.documents.length) %>
           <% else %>
-            Your page showed <%= @search_context.page_size %> results; the first
+            <%= t("searchlight.chat.search_context.truncated", count: @search_context.page_size, carried: @search_context.documents.length) %>
           <% end %>
-          <%= @search_context.documents.length %> were carried into this conversation.
         </p>
       <% end %>
     <% end %>
 
-    <%= link_to "Back to these results", search_catalog_path(@search_context.search_params),
+    <%= link_to t("searchlight.chat.search_context.back"), search_catalog_path(@search_context.search_params),
                 class: "chat-context-back" %>
   </div>
 </section>

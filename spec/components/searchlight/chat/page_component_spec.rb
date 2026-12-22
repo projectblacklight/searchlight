@@ -30,24 +30,44 @@ RSpec.describe Searchlight::Chat::PageComponent, type: :component do
     expect(rendered.css('.chat-context')).to be_empty
   end
 
-  describe '#greeting' do
+  describe 'the greeting' do
+    def greeting(**)
+      render_inline(described_class.new(**)).at_css('.chat-message-assistant .chat-message-content').text
+    end
+
     it 'greets a conversation without a search context' do
-      expect(described_class.new.greeting).to eq('What would you like to learn from the collections?')
+      expect(greeting).to eq('What would you like to learn from the collections?')
     end
 
     it 'names the query a search context carries' do
-      expect(described_class.new(search_context: search_context).greeting)
+      expect(greeting(search_context: search_context))
         .to eq('I can see the results from your search for "frogs". What would you like to know about them?')
     end
 
     it 'still offers to help when the search matched nothing' do
-      expect(described_class.new(search_context: search_context(total: 0)).greeting)
-        .to start_with('That search did not match anything')
+      expect(greeting(search_context: search_context(total: 0))).to start_with('That search did not match anything')
     end
 
     it 'does not name a query when the search had none' do
-      expect(described_class.new(search_context: search_context(query: nil)).greeting)
+      expect(greeting(search_context: search_context(query: nil)))
         .to eq('I can see the results from your search. What would you like to know about them?')
+    end
+  end
+
+  context 'when the application overrides some of the text' do
+    around do |example|
+      I18n.backend.store_translations(:en, searchlight: { chat: { heading: 'Ask the archive', transcript: { user: 'Me' } } })
+      example.run
+    ensure
+      I18n.reload!
+    end
+
+    it "uses the application's text and keeps the rest" do
+      rendered = render_inline(described_class.new)
+
+      expect(rendered.at_css('h1').text).to eq('Ask the archive')
+      expect(JSON.parse(rendered.at_css('.chat-page')['data-chat-text-value']))
+        .to include('user' => 'Me', 'assistant' => 'Collections Assistant')
     end
   end
 end

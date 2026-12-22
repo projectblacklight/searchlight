@@ -11,10 +11,10 @@ const template = `<div class="popover" role="tooltip">
                     <div class="popover-body"></div>
                   </div>`
 
-const header = (title) => `<div class="d-flex justify-content-between align-content-center">
+const header = (title, close) => `<div class="d-flex justify-content-between align-content-center">
                              <div class="fw-semibold align-self-center">${title}</div>
                              <button type="button" class="btn p-0 ms-2 fs-5 lh-1"
-                                     aria-label="Close" data-popover-dismiss>
+                                     aria-label="${close}" data-popover-dismiss>
                                <i class="bi bi-x"></i>
                              </button>
                            </div>`
@@ -28,6 +28,7 @@ const allowList = {
 
 export default class extends Controller {
   static targets = ["trigger"]
+  static values = { close: String }
 
   connect() {
     this.popovers = this.triggerTargets.map((trigger) => this.build(trigger))
@@ -41,7 +42,7 @@ export default class extends Controller {
     const popover = new bootstrap.Popover(trigger, {
       template,
       html: true,
-      title: () => header(trigger.dataset.bsTitle),
+      title: () => header(trigger.dataset.bsTitle, this.closeValue),
       allowList
     })
 

@@ -22,7 +22,7 @@ module Searchlight
     end
 
     def label
-      "Select #{helpers.document_presenter(@document).heading} for Ask AI"
+      t('searchlight.ask_ai_select.label_with_title', title: helpers.document_presenter(@document).heading)
     end
   end
 end

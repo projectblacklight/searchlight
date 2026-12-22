@@ -21,7 +21,7 @@ module Searchlight
     # Visually hidden suffix distinguishing one of the many otherwise-identical "Show more"
     # buttons on a results page, e.g. "Show more of abstract".
     def toggle_description
-      " of #{@field.label.downcase}"
+      " #{t('searchlight.expandable.field', field: @field.label.downcase)}"
     end
 
     def clamp_lines

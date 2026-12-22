@@ -29,6 +29,10 @@ class TestAppGenerator < Rails::Generators::Base
     copy_file 'searchlight_test.rake', 'lib/tasks/searchlight_test.rake'
   end
 
+  def raise_on_missing_translations
+    uncomment_lines 'config/environments/test.rb', /raise_on_missing_translations/
+  end
+
   def configure_test_llm
     initializer 'searchlight_test.rb', <<~RUBY
       # frozen_string_literal: true

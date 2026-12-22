@@ -1,9 +1,9 @@
 <search>
-  <%= form_with url: chat_path, method: :get, class: "search-query-form ai-search-query-form", role: "search", aria: { label: "Ask AI" } do |form| %>
+  <%= form_with url: chat_path, method: :get, class: "search-query-form ai-search-query-form", role: "search", aria: { label: t("searchlight.ai_search_bar.label") } do |form| %>
     <% search_param_fields.each do |name, value| %>
       <%= hidden_field_tag name, value, id: nil %>
     <% end %>
-    <%= form.label :q, "Your question", class: "visually-hidden", for: "ai-question" %>
+    <%= form.label :q, t("searchlight.question_field.label"), class: "visually-hidden", for: "ai-question" %>
     <div class="input-group">
       <%= form.search_field :q,
                             id: "ai-question",
@@ -11,9 +11,9 @@
                             required: true,
                             maxlength: Searchlight::AiSearchBarComponent::MAX_CHARACTERS,
                             size: nil,
-                            placeholder: Searchlight::AiSearchBarComponent::PLACEHOLDER,
+                            placeholder: t("searchlight.question_field.placeholder"),
                             class: "search-q q form-control rounded-0" %>
-      <%= render Blacklight::SearchButtonComponent.new(text: "Send", id: "ai-question-submit") %>
+      <%= render Blacklight::SearchButtonComponent.new(text: t("searchlight.question_field.submit"), id: "ai-question-submit") %>
     </div>
   <% end %>
 </search>

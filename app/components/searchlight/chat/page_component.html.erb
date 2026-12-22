@@ -1,18 +1,18 @@
-<div class="chat-page py-4" data-controller="chat" data-chat-autostart-value="<%= autostart? %>">
+<div class="chat-page py-4" data-controller="chat" data-chat-autostart-value="<%= autostart? %>"
+     data-chat-text-value="<%= transcript_text.to_json %>">
   <div class="mx-auto chat-shell">
     <header class="mb-4">
-      <h1>Ask AI</h1>
-      <p class="lead mb-2">Chat with the AI assistant about material in our digital collections.</p>
+      <h1><%= t("searchlight.chat.heading") %></h1>
+      <p class="lead mb-2"><%= t("searchlight.chat.lead") %></p>
       <p class="text-body-secondary mb-0">
-        This experimental system covers only part of our collections. The assistant searches this site’s catalog and document text, and will decline requests outside that scope.
+        <%= t("searchlight.chat.scope") %>
       </p>
     </header>
 
     <% if search_context_unavailable? %>
       <div class="alert alert-warning" role="alert">
-        The search context from your results page is no longer available, so answers here cover the
-        whole collection. <%= link_to "Go back to your results", search_catalog_path(search_params) %>
-        and try again.
+        <%= t("searchlight.chat.search_context.unavailable_html",
+              link: link_to(t("searchlight.chat.search_context.unavailable_link"), search_catalog_path(search_params))) %>
       </div>
     <% end %>
 
@@ -24,7 +24,7 @@
       <div class="card-body chat-messages" role="log" aria-live="polite" aria-relevant="additions text"
            data-chat-target="messages">
         <article class="chat-message chat-message-assistant">
-          <div class="chat-message-label">Collections Assistant</div>
+          <div class="chat-message-label"><%= t("searchlight.chat.transcript.assistant") %></div>
           <div class="chat-message-content"><%= greeting %></div>
         </article>
       </div>

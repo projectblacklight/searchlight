@@ -4,7 +4,7 @@
 <% if pending? %>
   <dt id="<%= self.class.label_id(@field.document) %>" class="<%= field_class %> col-md-3 matching-excerpts-pending"><%= label %></dt>
   <dd id="<%= self.class.slot_id(@field.document) %>" class="col-md-9 <%= field_class %> matching-excerpts-pending" aria-busy="true">
-    <span class="visually-hidden">Loading matching text…</span>
+    <span class="visually-hidden"><%= t("searchlight.matching_excerpts.loading") %></span>
     <div class="skeleton placeholder-glow" aria-hidden="true">
       <span class="placeholder col-12"></span>
       <span class="placeholder col-10"></span>
@@ -19,9 +19,10 @@
   <% component.with_value(index: 0) do %>
     <%# Turbo is disabled because a login usually redirects off-site. %>
     <p class="matching-excerpts-restricted mb-0">
-      This item has restricted access.
+      <%= t("searchlight.matching_excerpts.restricted") %>
       <% if (login_url = helpers.searchlight_login_url(return_to: request.referer || helpers.root_path)) %>
-        <%= link_to "Log in", login_url, data: { turbo: false } %> to see the text that matched your search.
+        <%= t("searchlight.matching_excerpts.log_in_html",
+              link: link_to(t("searchlight.matching_excerpts.log_in_link"), login_url, data: { turbo: false })) %>
       <% end %>
     </p>
   <% end %>
@@ -33,7 +34,9 @@
   <% end %>
   <%# A single value, so the whole list sits in one <dd> behind one toggle. %>
   <% component.with_value(index: 0) do %>
-    <div data-controller="expandable">
+    <div data-controller="expandable"
+         data-expandable-show-more-value="<%= t("searchlight.expandable.show_more") %>"
+         data-expandable-show-less-value="<%= t("searchlight.expandable.show_less") %>">
       <ul id="<%= content_id %>" class="matching-excerpts expandable-content list-unstyled mb-0"
           data-expandable-target="content" style="--expandable-lines: <%= clamp_lines %>">
         <% excerpts.each do |excerpt_item| %>
@@ -49,7 +52,7 @@
       <button type="button" class="btn btn-link btn-sm p-0 expandable-toggle"
               data-expandable-target="toggle" data-action="expandable#toggle"
               aria-expanded="false" aria-controls="<%= content_id %>" hidden>
-        <span data-expandable-target="label">Show more</span><span class="visually-hidden"><%= toggle_description %></span>
+        <span data-expandable-target="label"><%= t("searchlight.expandable.show_more") %></span><span class="visually-hidden"><%= toggle_description %></span>
         <i class="bi bi-chevron-down expandable-caret" aria-hidden="true"></i>
       </button>
     </div>

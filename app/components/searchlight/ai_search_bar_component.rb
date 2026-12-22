@@ -3,7 +3,6 @@
 module Searchlight
   # The Ask AI form in the search bar, which opens the chat page with the question (and the search in view).
   class AiSearchBarComponent < Blacklight::Component
-    PLACEHOLDER = 'Ask a question about people, places, themes, or documents'
     # Questions travel in a GET URL before the chat page starts its streaming POST.
     MAX_CHARACTERS = 500
 

@@ -12,6 +12,7 @@ RSpec.describe 'Chat citation links' do
   let(:events) do
     [
       ['sources', { sources: [{ title: 'The Stanford observer', url: source_url, citations: [citation_url] }] }],
+      ['tool_call', { name: 'search_passages', arguments: '{}', result: 'Passages' }],
       ['delta', { content: answer }],
       ['done', {}]
     ].map { |event, data| "event: #{event}\ndata: #{JSON.generate(data)}\n\n" }
@@ -45,5 +46,16 @@ RSpec.describe 'Chat citation links' do
       "Students grew weary ([The Stanford observer, p. 294](#{citation_url})). " \
       'See also [the band](https://band.stanford.edu).'
     )
+  end
+
+  it 'shows the tool calls behind an answer on demand' do
+    visit chat_path
+    fill_in 'message', with: 'What did students say about the band?'
+    find("[data-chat-target='submit']").click
+    click_on 'Show tool calls (1)'
+
+    expect(page).to have_css('.chat-debug-label', text: 'Arguments')
+    expect(page).to have_button('Hide tool calls (1)')
+    expect(page).to have_css('.chat-message-label', text: 'You')
   end
 end

@@ -40,7 +40,7 @@ docker compose up --detach --wait solr
 
 ## Configuration
 
-Set `SEARCHLIGHT_LLM_API_BASE`, `SEARCHLIGHT_LLM_API_KEY` and `SEARCHLIGHT_CHAT_MODEL` to connect Searchlight to your LLM API. See [docs/configuration.md](docs/configuration.md) for all the settings, who may see restricted passages, and which fields the AI summary uses.
+Set `SEARCHLIGHT_LLM_API_BASE`, `SEARCHLIGHT_LLM_API_KEY` and `SEARCHLIGHT_CHAT_MODEL` to connect Searchlight to your LLM API. See [docs/configuration.md](docs/configuration.md) for all the settings, how to change or translate the interface text, who may see restricted passages, and which fields the AI summary uses.
 
 ## The index
 

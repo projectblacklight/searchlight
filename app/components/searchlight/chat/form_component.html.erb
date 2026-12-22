@@ -3,7 +3,7 @@
     <%= hidden_field_tag :context_token, search_context.token, id: nil,
                          data: { chat_target: "contextToken" } %>
   <% end %>
-  <%= form.label :message, "Your question", class: "form-label visually-hidden" %>
+  <%= form.label :message, t("searchlight.question_field.label"), class: "form-label visually-hidden" %>
   <div class="search-query-form">
     <div class="input-group">
       <%= form.text_area :message,
@@ -11,15 +11,15 @@
                          required: true,
                          value: question,
                          maxlength: max_characters,
-                         placeholder: Searchlight::AiSearchBarComponent::PLACEHOLDER,
+                         placeholder: t("searchlight.question_field.placeholder"),
                          class: "form-control search-q",
                          data: { chat_target: "input", action: "keydown->chat#keydown" } %>
       <%= tag.button class: "btn btn-primary search-btn", type: "submit",
-                     aria: { label: "Send" },
+                     aria: { label: t("searchlight.question_field.submit") },
                      data: { chat_target: "submit" } do %>
-        <span class="submit-search-text" aria-hidden="true" data-chat-target="submitLabel">Send</span>
+        <span class="submit-search-text" aria-hidden="true" data-chat-target="submitLabel"><%= t("searchlight.question_field.submit") %></span>
       <% end %>
     </div>
   </div>
-  <div class="form-text">This is an experimental system with limited data. AI outputs may be inaccurate. Please verify important details against the cited sources.</div>
+  <div class="form-text"><%= t("searchlight.chat.disclaimer") %></div>
 <% end %>

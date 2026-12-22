@@ -4,6 +4,13 @@ module Searchlight
   module Chat
     # The chat page: an optional carried search context, the transcript, and the question form.
     class PageComponent < ViewComponent::Base
+      # The searchlight.chat.transcript translations that chat_controller.js uses
+      TRANSCRIPT_KEYS = %i[
+        arguments assistant context_removed copied copy copy_failed hide_tool_calls interrupted no_answer request_failed
+        result result_removed results_remaining searching show_tool_calls streaming_unsupported synthesizing thinking
+        unknown_tool untitled_result user
+      ].freeze
+
       # @param search_context [Chat::SearchContext, nil] the search the conversation was started from
       # @param search_params [Hash] the search the page arrived with, whether or not it could be rebuilt
       # @param question [String, nil] a question submitted from the search bar, sent on page load
@@ -31,18 +38,19 @@ module Searchlight
       end
 
       def greeting
-        return 'What would you like to learn from the collections?' if search_context.blank?
+        return t('searchlight.chat.greeting.default') if search_context.blank?
+        return t('searchlight.chat.greeting.zero_results') if search_context.zero_results?
+        return t('searchlight.chat.greeting.no_query') if search_context.query.blank?
 
-        if search_context.zero_results?
-          return 'That search did not match anything in the catalog, but I can still search the ' \
-                 'collections. What would you like to know?'
-        end
+        t('searchlight.chat.greeting.query', query: search_context.quoted_query)
+      end
 
-        return 'I can see the results from your search. What would you like to know about them?' if
-          search_context.query.blank?
-
-        "I can see the results from your search for #{search_context.quoted_query}. " \
-          'What would you like to know about them?'
+      # Looked up one key at a time, so a locale missing some of them falls back for only those.
+      def transcript_text
+        TRANSCRIPT_KEYS.index_with { |key| t("searchlight.chat.transcript.#{key}") }.merge(
+          results_carried: t('searchlight.chat.search_context.carried'),
+          send: t('searchlight.question_field.submit')
+        )
       end
     end
   end
