@@ -12,6 +12,8 @@ Settings live in `config.searchlight` (see `config/initializers/searchlight.rb` 
 | `llm.embedding_model` | `SEARCHLIGHT_EMBEDDING_MODEL` | `gemini-embedding-2` |
 | `llm.embedding_dimensions` | `SEARCHLIGHT_EMBEDDING_DIMENSIONS` | `768` |
 | `mcp_allowed_hosts` | `MCP_ALLOWED_HOSTS` | none |
+| `mcp_server_name` | | `searchlight` |
+| `mcp_instructions` | | how to use the MCP tools to search the `collection_name` |
 | `collection_name` | | `the digital collections` |
 | `catalog_controller` | | `CatalogController` |
 | `chunk_policy` | | `Searchlight::ChunkPolicy` |

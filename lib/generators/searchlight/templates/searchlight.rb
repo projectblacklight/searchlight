@@ -4,6 +4,9 @@ Rails.application.configure do
   # How the corpus is named to users, to the chat model, and to MCP clients.
   # config.searchlight.collection_name = 'the Example University digital collections'
 
+  # How the MCP server identifies itself to clients.
+  # config.searchlight.mcp_server_name = 'example-university-search'
+
   # An OpenAI-compatible API (for example a LiteLLM proxy) for query embeddings, result summaries,
   # and chat. These default to the SEARCHLIGHT_LLM_API_BASE, SEARCHLIGHT_LLM_API_KEY,
   # SEARCHLIGHT_CHAT_MODEL, SEARCHLIGHT_EMBEDDING_MODEL, and SEARCHLIGHT_EMBEDDING_DIMENSIONS

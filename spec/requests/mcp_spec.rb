@@ -74,6 +74,26 @@ RSpec.describe 'MCP endpoint' do
       expect(response.headers).not_to include('Mcp-Session-Id')
     end
 
+    it 'identifies itself with the configured name and instructions' do
+      allow(Searchlight.config).to receive_messages(
+        mcp_server_name: 'example-search', mcp_instructions: 'Search the example collections.'
+      )
+
+      post_mcp(jsonrpc: '2.0', id: 'discover', method: 'server/discover')
+
+      result = response.parsed_body.fetch('result')
+      expect(result.dig('_meta', 'io.modelcontextprotocol/serverInfo', 'name')).to eq('example-search')
+      expect(result.fetch('instructions')).to eq('Search the example collections.')
+    end
+
+    it 'names the configured collection in the default instructions' do
+      allow(Searchlight.config).to receive(:collection_name).and_return('the example collections')
+
+      post_mcp(jsonrpc: '2.0', id: 'discover', method: 'server/discover')
+
+      expect(response.parsed_body.dig('result', 'instructions')).to start_with('Search the example collections. ')
+    end
+
     it 'retains stateless fallback for the latest handshake protocol' do
       body = {
         jsonrpc: '2.0',
