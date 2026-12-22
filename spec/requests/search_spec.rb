@@ -87,6 +87,33 @@ RSpec.describe 'Searches' do
       expect(ai_form.at_css('button[type="submit"] .blacklight-icons-search')).to be_present
     end
 
+    context 'with an application subclass of the Ask AI search bar' do
+      before do
+        # ViewComponent needs the class to have a name.
+        stub_const('CustomAiSearchBarComponent', Class.new(Searchlight::AiSearchBarComponent))
+        CustomAiSearchBarComponent.class_eval do
+          def before_render
+            with_prepend { render Searchlight::AiIconComponent.new(classes: 'ai-prompt-icon') }
+            with_search_button { tag.button('Ask', type: 'submit') }
+          end
+        end
+        # A copy, because Blacklight memoizes the view configuration.
+        config = CatalogController.blacklight_config.deep_copy
+        config.index.ai_search_bar_component = CustomAiSearchBarComponent
+        allow(CatalogController).to receive(:blacklight_config).and_return(config)
+      end
+
+      it 'renders it on the search and chat pages' do
+        ['/', '/chat'].each do |path|
+          get path
+
+          ai_form = response.parsed_body.at_css('.ai-search-query-form')
+          expect(ai_form.at_css('.ai-prompt-icon')).to be_present
+          expect(ai_form.css('button').map(&:text)).to eq(['Ask'])
+        end
+      end
+    end
+
     it 'keeps the skip link visible in either mode and avoids duplicate element ids' do
       get '/'
 

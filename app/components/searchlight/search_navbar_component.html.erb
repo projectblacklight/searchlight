@@ -15,7 +15,7 @@
         <%= search_bar %>
       </div>
       <div class="search-mode-panel" data-search-mode-panel="ai">
-        <%= render Searchlight::AiSearchBarComponent.new(q: params[:q], search_params: ai_search_params) %>
+        <%= ai_search_bar %>
       </div>
     </div>
   </div>
