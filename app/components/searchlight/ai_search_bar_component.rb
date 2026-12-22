@@ -6,6 +6,10 @@ module Searchlight
     # Questions travel in a GET URL before the chat page starts its streaming POST.
     MAX_CHARACTERS = 500
 
+    # Named as in Blacklight::SearchBarComponent: content before the question field, and a replacement for the Send button.
+    renders_one :prepend
+    renders_one :search_button
+
     def initialize(q: nil, search_params: {})
       @q = q
       @search_params = search_params || {}

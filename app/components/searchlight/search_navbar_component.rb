@@ -23,5 +23,9 @@ module Searchlight
         classes: %w[search-query-form]
       )
     end
+
+    def ai_search_bar
+      render view_config.ai_search_bar_component.new(q: params[:q], search_params: ai_search_params)
+    end
   end
 end

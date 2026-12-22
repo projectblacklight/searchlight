@@ -5,6 +5,7 @@
     <% end %>
     <%= form.label :q, t("searchlight.question_field.label"), class: "visually-hidden", for: "ai-question" %>
     <div class="input-group">
+      <%= prepend %>
       <%= form.search_field :q,
                             id: "ai-question",
                             value: q,
@@ -13,7 +14,7 @@
                             size: nil,
                             placeholder: t("searchlight.question_field.placeholder"),
                             class: "search-q q form-control rounded-0" %>
-      <%= render Blacklight::SearchButtonComponent.new(text: t("searchlight.question_field.submit"), id: "ai-question-submit") %>
+      <%= search_button || render(Blacklight::SearchButtonComponent.new(text: t("searchlight.question_field.submit"), id: "ai-question-submit")) %>
     </div>
   <% end %>
 </search>

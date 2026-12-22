@@ -21,6 +21,7 @@ module Searchlight
         config.header_component = Searchlight::HeaderComponent
         config.skip_link_component = Searchlight::SkipLinkComponent
         config.index.search_bar_component = Searchlight::SearchBarComponent
+        config.index.ai_search_bar_component = Searchlight::AiSearchBarComponent
         config.index.search_header_component = Searchlight::SearchHeaderComponent
         config.index.sidebar_component = Searchlight::SidebarComponent
 
