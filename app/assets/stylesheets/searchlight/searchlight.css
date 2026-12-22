@@ -145,6 +145,7 @@
         &:focus-visible {
             background: rgb(var(--searchlight-accent-rgb), 0.2);
             border-color: var(--searchlight-accent-emphasis);
+            color: var(--searchlight-accent-emphasis);
         }
     }
 }
