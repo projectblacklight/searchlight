@@ -31,6 +31,19 @@ module Searchlight
     # Must match the vector field in the Solr schema and the dimensions used by the harvester.
     config.searchlight.llm.embedding_dimensions = Integer(ENV.fetch('SEARCHLIGHT_EMBEDDING_DIMENSIONS', '768'))
 
+    # How the MCP server identifies itself to clients. Choose a name that distinguishes this
+    # application from other Searchlight servers a client may be connected to.
+    config.searchlight.mcp_server_name = 'searchlight'
+
+    # Instructions the MCP server gives clients on using its tools. A callable so it can name the
+    # collection configured by the application.
+    config.searchlight.mcp_instructions = lambda do
+      "Search #{Searchlight.config.collection_name}. Use catalog_search_tool to find documents, " \
+        'get_document_chunks to read a known document (following cursors until complete when an ' \
+        'exhaustive scan is required), and search_passages to find semantically relevant passages ' \
+        'across documents.'
+    end
+
     # Hosts allowed to reach the MCP endpoint (DNS rebinding protection). Empty allows any.
     config.searchlight.mcp_allowed_hosts = ENV.fetch('MCP_ALLOWED_HOSTS', '').split(',').map(&:strip).compact_blank
 

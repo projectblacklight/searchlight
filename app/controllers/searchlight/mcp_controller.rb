@@ -30,12 +30,9 @@ module Searchlight
       capabilities = MCP::Server::Capabilities.new.tap(&:support_tools)
       configuration = MCP::Configuration.new(validate_tool_call_results: true)
       MCP::Server.new(
-        name: 'searchlight',
+        name: Searchlight.config.mcp_server_name,
         version: Searchlight::VERSION,
-        instructions: "Search #{Searchlight.config.collection_name}. Use catalog_search_tool to find documents, " \
-                      'get_document_chunks to read a known document (following cursors until complete when an ' \
-                      'exhaustive scan is required), and search_passages to find semantically relevant passages ' \
-                      'across documents.',
+        instructions: mcp_instructions,
         tools: Mcp::Tools::ALL.map { |definition| mcp_tool(definition) },
         server_context: {
           controller: self,
@@ -46,6 +43,12 @@ module Searchlight
         ttl_ms: TOOL_LIST_TTL_MS,
         cache_scope: 'public'
       )
+    end
+
+    # Applications may configure a string, or a callable that builds one when it is needed.
+    def mcp_instructions
+      instructions = Searchlight.config.mcp_instructions
+      instructions.respond_to?(:call) ? instructions.call : instructions
     end
 
     def mcp_tool(definition)
