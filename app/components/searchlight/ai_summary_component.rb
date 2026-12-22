@@ -11,17 +11,26 @@ module Searchlight
 
     attr_reader :documents
 
-    # The summary only sees the metadata displayed for each result, labeled as on the page.
+    # The summary only sees the metadata displayed for each result, labeled as on the page, except
+    # where a field's `summarize` option says otherwise.
     def token
-      SearchSummary.token(query: @query, results: documents.map { |document| displayed_metadata(document) })
+      SearchSummary.token(query: @query, results: documents.map { |document| summarized_metadata(document) })
     end
 
     private
 
-    def displayed_metadata(document)
+    def summarized_metadata(document)
       presenter = helpers.document_presenter(document)
-      fields = presenter.field_presenters.reject { |field| field.field_config.component == MatchingExcerptsComponent }
+      displayed = presenter.field_presenters.reject { |field| field.field_config.summarize == false }
+      fields = [*displayed, *presenter.field_presenters(always_summarized_fields(presenter))]
       { 'Title' => presenter.heading }.merge(fields.to_h { |field| [field.label, field.values] })
+    end
+
+    # Fields configured with `summarize: true`, without the conditions that keep them off the page.
+    def always_summarized_fields(presenter)
+      helpers.blacklight_config.index_fields_for(presenter.display_type)
+             .select { |_key, config| config.summarize }
+             .transform_values { |config| config.merge(if: true, unless: false) }
     end
   end
 end

@@ -106,7 +106,23 @@ Searchlight expects the documents the harvester writes. Every Solr document has 
 | `page_ss`, `pages_ism` | chunk | Page label and page numbers |
 | `chunk_index_i` | chunk | Position of the passage in its file |
 
-Beyond these, the parent fields are up to you: configure them in `CatalogController` as usual. The AI summary and the chat both use the index fields you configure there.
+Beyond these, the parent fields are up to you: configure them in `CatalogController` as usual.
+
+### Fields in the AI summary
+
+The AI summary is written from each result's title and the index fields displayed with it. Set `summarize` on an index field to change that:
+
+```ruby
+# Displayed, but not sent to the AI summary
+config.add_index_field 'child_count_i', label: 'Child count', summarize: false
+
+# Sent to the AI summary, but not displayed
+config.add_index_field 'topic_ssim', label: 'Topic', if: false, summarize: true
+```
+
+`summarize: true` sends the field whatever its `if` and `unless` conditions say, so don't set it on a field whose conditions restrict who may see it.
+
+The summary gets a field's values before any `helper_method` is applied. If the helper extracts text from a raw value, use `accessor` or `values` instead, so that the summary gets the extracted text too.
 
 ## Stanford source
 
